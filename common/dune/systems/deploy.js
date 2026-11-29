@@ -107,7 +107,14 @@ function recruitTroops(game, player, count, opts = {}) {
   }
 
   const to = opts.to || 'garrison'
-  const actual = Math.min(count, player.troopsInSupply)
+  const supply = player.troopsInSupply
+  const actual = Math.min(count, supply)
+  if (supply < count) {
+    game.log.add({
+      template: '{player} would recruit {amount} troop(s), but only has {supply} troop(s) in their supply',
+      args: { player, amount: count, supply },
+    })
+  }
   if (actual <= 0) {
     return 0
   }
