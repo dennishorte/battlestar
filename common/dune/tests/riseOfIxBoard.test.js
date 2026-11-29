@@ -63,10 +63,10 @@ describe('Rise of Ix board', () => {
     expect(postI.spaces).toEqual(['smuggling', 'interstellar-shipping'])
     expect(postN.spaces).toEqual(['tech-negotiation', 'dreadnought'])
 
-    const stacks = game.state.techStacks
-    expect(stacks).toHaveLength(3)
-    expect(stacks.map(stack => stack.length)).toEqual([6, 6, 6])
-    const tiles = stacks.flat()
+    expect(game.state.techRow).toHaveLength(3)
+    expect(game.state.techPile).toHaveLength(15)
+    expect(game.state.techStacks.flat()).toHaveLength(0)
+    const tiles = [...game.state.techRow, ...game.state.techPile]
     expect(tiles.every(tile => tile.definition.source === 'Rise of Ix')).toBe(true)
 
     const dennis = game.players.byName('dennis')

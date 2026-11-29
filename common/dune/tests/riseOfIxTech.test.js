@@ -2,13 +2,7 @@ const t = require('../testutil')
 
 function surfaceTile(game, defId) {
   game.testSetBreakpoint('initialization-complete', (g) => {
-    for (const stack of g.state.techStacks) {
-      const index = stack.findIndex(tile => tile.definition.defId === defId)
-      if (index >= 0) {
-        const [tile] = stack.splice(index, 1)
-        stack.unshift(tile)
-      }
-    }
+    t.surfaceTechTile(g, defId)
   })
 }
 
@@ -30,7 +24,7 @@ describe('Rise of Ix tech purchase', () => {
     const dennis = game.players.byName('dennis')
     expect(dennis.spice).toBe(0)
     expect(game.state.ownedTech.dennis.map(tile => tile.definition.defId)).toEqual(['artillery'])
-    expect(game.state.techStacks.some(stack => stack[0]?.definition.defId === 'artillery')).toBe(false)
+    expect(game.state.techRow.some(tile => tile.definition.defId === 'artillery')).toBe(false)
   })
 
   test('a Negotiator lowers the spice cost and returns to the supply', () => {
@@ -71,4 +65,83 @@ describe('Rise of Ix tech purchase', () => {
     expect(dennis.water).toBe(2)
     expect(game.state.ownedTech.dennis.map(tile => tile.name)).toEqual(['Windtraps'])
   })
+
+  test('buying a tile draws the next one from the single pile', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, { dennis: { hand: ['Dagger'], spice: 0 } })
+    const seen = {}
+    game.testSetBreakpoint('initialization-complete', (g) => {
+      t.surfaceTechTile(g, 'artillery')
+      seen.at = g.state.techRow.findIndex(tile => tile.definition.defId === 'artillery')
+      seen.next = g.state.techPile[0].definition.defId
+      seen.pile = g.state.techPile.length
+      seen.row = g.state.techRow.map(tile => tile.definition.defId)
+    })
+    game.run()
+
+    t.choose(game, 'Agent Turn.Dagger')
+    t.choose(game, 'Acquire Tech at a 1 spice discount')
+    t.choose(game, 'Artillery for 0 Spice')
+
+    const row = game.state.techRow.map(tile => tile.definition.defId)
+    expect(game.state.techRow).toHaveLength(3)
+    expect(row[seen.at]).toBe(seen.next)
+    expect(game.state.techPile).toHaveLength(seen.pile - 1)
+    expect(row.filter(id => id !== seen.next)).toEqual(seen.row.filter(id => id !== 'artillery'))
+    expect(game.state.techStacks.flat()).toHaveLength(0)
+  })
+
+  test('the row shrinks once the pile is empty', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, { dennis: { hand: ['Dagger'], spice: 0 } })
+    game.testSetBreakpoint('initialization-complete', (g) => {
+      const tiles = [...g.state.techRow, ...g.state.techPile]
+      g.state.techRow = ['artillery', 'minimic-film', 'spy-satellites'].map(defId => {
+        return tiles.find(tile => tile.definition.defId === defId)
+      })
+      g.state.techPile = []
+    })
+    game.run()
+
+    t.choose(game, 'Agent Turn.Dagger')
+    t.choose(game, 'Acquire Tech at a 1 spice discount')
+    t.choose(game, 'Artillery for 0 Spice')
+
+    expect(game.state.techRow.map(tile => tile.definition.defId)).toEqual([
+      'minimic-film',
+      'spy-satellites',
+    ])
+    expect(game.state.techPile).toHaveLength(0)
+  })
+
+  test('an older game leaves an empty tech stack empty', () => {
+    const game = t.fixture({ useRiseOfIx: true, version: 7 })
+    t.setBoard(game, { dennis: { hand: ['Dagger'], spice: 0 } })
+    isolateArtillery(game)
+    game.run()
+
+    t.choose(game, 'Agent Turn.Dagger')
+    t.choose(game, 'Acquire Tech at a 1 spice discount')
+    t.choose(game, 'Artillery for 0 Spice')
+
+    expect(game.state.techStacks[0]).toHaveLength(0)
+    expect(game.state.techStacks.filter(stack => stack.length > 0)).toHaveLength(2)
+  })
 })
+
+function isolateArtillery(game) {
+  const layout = { remaining: 0, keptTops: [] }
+  game.testSetBreakpoint('initialization-complete', (g) => {
+    let artillery = null
+    for (const stack of g.state.techStacks) {
+      const index = stack.findIndex(tile => tile.definition.defId === 'artillery')
+      if (index >= 0) {
+        artillery = stack.splice(index, 1)[0]
+      }
+    }
+    g.state.techStacks[0] = [artillery]
+    layout.remaining = g.state.techStacks.reduce((sum, stack) => sum + stack.length, 0)
+    layout.keptTops = g.state.techStacks.slice(1).map(stack => stack[0].definition.defId)
+  })
+  return layout
+}

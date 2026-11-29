@@ -13,13 +13,7 @@ function dennis(game) {
 
 function surfaceTile(game, defId) {
   game.testSetBreakpoint('initialization-complete', (g) => {
-    for (const stack of g.state.techStacks) {
-      const index = stack.findIndex(tile => tile.definition.defId === defId)
-      if (index >= 0) {
-        const [tile] = stack.splice(index, 1)
-        stack.unshift(tile)
-      }
-    }
+    t.surfaceTechTile(g, defId)
   })
 }
 

@@ -7,8 +7,8 @@ Rise of Ix adds an Ix board, a CHOAM overlay with a Shipping track, Tech tiles, 
 ### Setup with Uprising
 
 1. Place the CHOAM overlay over Assembly Hall, Gather Support, Accept Contract, and Shipping. Those four spaces are not available. This adds Smuggling, Interstellar Shipping, and the Shipping track. The other Landsraad spaces stay.
-2. Place the Ix board beside the game board. It holds Tech Negotiation, Dreadnought, and the three Tech-tile stacks.
-3. Shuffle the 18 Tech tiles face down and split them into three stacks of six. Put a stack on each space of the Ix board and turn the top tile of each stack face up.
+2. Place the Ix board beside the game board. It holds Tech Negotiation, Dreadnought, and the tech tiles.
+3. Shuffle the 18 Tech tiles into one face-down pile and turn the top three face up. Those three can be bought. The rest stay in the pile. The printed Rise of Ix rule is different: the tiles are split into three stacks of six, and buying a tile reveals the next tile of that stack only. An empty stack stays empty. This game uses one pile on purpose.
 4. Each player puts two dreadnoughts in their supply and puts their Freighter disc on the bottom space of the Shipping track.
 5. Shuffle the 17 Intrigue cards into the Intrigue deck and the 35 Imperium cards into the Imperium deck before dealing the Imperium Row. Add the six Leaders to the Leader pool.
 6. The overlay and the Ix board have no observation posts printed on them. Play as if there are two:
@@ -58,7 +58,7 @@ Troops recruited from the track go to your garrison. If you sent an Agent to a C
 
 ### Tech tiles
 
-Acquire Tech, on a board space or a card, is the only way to take a tile. Choose any face-up top tile, pay its spice cost, put the tile in your supply, gain its one-time acquire effect if it has one, then turn up the next tile in that stack. There is no limit to how many tiles you may own. An empty stack stays empty.
+Acquire Tech, on a board space or a card, is the only way to take a tile. Choose any face-up tile, pay its spice cost, put the tile in your supply, and gain its one-time acquire effect if it has one. Then draw the next tile from the pile into that spot. Three tiles stay available until the pile is empty. There is no limit to how many tiles you may own. Under the printed rule the replacement would come only from the stack that was just bought, and that stack would stay empty once its six tiles were gone.
 
 Two things can lower the spice cost. The cost never goes below 0.
 

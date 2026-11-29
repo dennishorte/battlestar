@@ -179,6 +179,11 @@ export default {
     },
 
     faceUp() {
+      // techRow is the shared-pile deviation. The printed game shows the top
+      // of each of three stacks, and an empty stack is not refilled.
+      if (Array.isArray(this.game.state.techRow)) {
+        return this.game.state.techRow.filter(Boolean)
+      }
       const tiles = []
       for (const stack of this.game.state.techStacks || []) {
         if (stack[0]) {
@@ -189,6 +194,9 @@ export default {
     },
 
     pileCount() {
+      if (Array.isArray(this.game.state.techPile)) {
+        return this.game.state.techPile.length
+      }
       let hidden = 0
       for (const stack of this.game.state.techStacks || []) {
         if (!stack.length) {

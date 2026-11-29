@@ -1,14 +1,46 @@
-// Buying a Rise of Ix tech tile. The three stacks live on game.state.techStacks.
-// Index 0 of each stack is the face-up tile.
+// Buying a Rise of Ix tech tile.
+//
+// Printed rule: shuffle the 18 tiles and split them into three stacks of six.
+// Only the top of each stack can be bought. Buying a tile reveals the next
+// tile of that same stack. An empty stack stays empty, even if the other
+// stacks still have tiles.
+//
+// Deviation, version 8 and later: there are no stacks. All face-down tiles
+// are one pile (techPile), and three tiles are face up (techRow). Buying a
+// tile draws the next one from that shared pile, so three stay available
+// until the pile runs out. This is a deliberate break from the printed rule
+// because a shared pile is a better experience than watching one stack die
+// while the others still hold tiles.
+//
+// Games started before version 8 still use techStacks, so a stored answer
+// still matches the tiles that were offered.
+
+const TECH_ROW_SIZE = 3
+
+// True for the shared-pile deviation. False keeps the printed three stacks.
+function usesPile(game) {
+  return (game.settings?.version || 1) >= 8
+}
+
+function faceUpEntries(game) {
+  if (usesPile(game)) {
+    return (game.state.techRow || []).filter(Boolean).map(tile => ({ tile }))
+  }
+  const entries = []
+  const stacks = game.state.techStacks || []
+  for (let stackIndex = 0; stackIndex < stacks.length; stackIndex++) {
+    if (stacks[stackIndex][0]) {
+      entries.push({ tile: stacks[stackIndex][0], stackIndex })
+    }
+  }
+  return entries
+}
 
 function topOffers(game, player, discount, payWith) {
   const negotiators = player.negotiators
   const offers = []
-  game.state.techStacks.forEach((stack, stackIndex) => {
-    const tile = stack[0]
-    if (!tile) {
-      return
-    }
+  for (const entry of faceUpEntries(game)) {
+    const tile = entry.tile
     const afterIcon = Math.max(0, (tile.definition.spiceCost || 0) - discount)
     const maxUsed = Math.min(negotiators, afterIcon)
     for (let used = 0; used <= maxUsed; used++) {
@@ -16,9 +48,9 @@ function topOffers(game, player, discount, payWith) {
       if (player.getCounter(payWith) < cost) {
         continue
       }
-      offers.push({ tile, stackIndex, used, cost })
+      offers.push({ tile, stackIndex: entry.stackIndex, used, cost })
     }
-  })
+  }
   return offers
 }
 
@@ -77,8 +109,7 @@ function acquireTech(game, player, opts = {}) {
     player.incrementCounter('troopsInSupply', offer.used, { silent: true })
   }
 
-  const stack = game.state.techStacks[offer.stackIndex]
-  stack.shift()
+  drawReplacement(game, offer)
   if (!game.state.ownedTech[player.name]) {
     game.state.ownedTech[player.name] = []
   }
@@ -95,6 +126,27 @@ function acquireTech(game, player, opts = {}) {
   }
 
   return offer.tile
+}
+
+// Printed rule would reveal the next tile of the bought stack only.
+// The shared pile draws the replacement from anywhere in the face-down tiles.
+function drawReplacement(game, offer) {
+  if (!usesPile(game)) {
+    game.state.techStacks[offer.stackIndex].shift()
+    return
+  }
+  const row = game.state.techRow
+  const at = row.indexOf(offer.tile)
+  if (at < 0) {
+    return
+  }
+  const next = (game.state.techPile || []).shift()
+  if (next) {
+    row.splice(at, 1, next)
+  }
+  else {
+    row.splice(at, 1)
+  }
 }
 
 function ownedTiles(game, player) {
@@ -502,6 +554,7 @@ function chooseAcquireDestination(game, player, toTopOfDeck, toHand) {
 }
 
 module.exports = {
+  TECH_ROW_SIZE,
   acquireTech,
   ownedTiles,
   owns,

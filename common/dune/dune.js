@@ -72,10 +72,11 @@ function DuneFactory(settings, viewerName) {
 function factoryFromLobby(lobby) {
   return DuneFactory({
     game: 'Dune Imperium: Uprising',
+    // Version 8 deals tech into one pile instead of the printed three stacks.
+    // Buying a tile draws the next one from that pile. Older games keep the
+    // three stacks, so a stored answer still matches the tiles that were offered.
     // Version 7 takes shipping rewards from the highest space down.
-    // Older games still ask which reward to take, so a stored answer still
-    // matches the prompt it was given.
-    version: 7,
+    version: 8,
     name: lobby.name,
     players: lobby.users,
     seed: lobby.seed,
@@ -112,7 +113,12 @@ Dune.prototype._reset = function() {
     this.state.boardSpaces[space.id] = []
   }
   this.state.observationPosts = res.observationPosts.getObservationPosts(this.settings)
+  // techStacks is the printed layout: three stacks, top tile face up.
+  // techRow and techPile are the version 8 deviation: three face-up tiles
+  // fed by one shared face-down pile. See systems/tech.js.
   this.state.techStacks = [[], [], []]
+  this.state.techRow = null
+  this.state.techPile = null
   this.state.ownedTech = {}
   this.state.flippedTech = {}
   this.state.parkedDreadnoughts = {}

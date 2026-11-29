@@ -4,6 +4,77 @@ const { DuneFactory } = require('./dune.js')
 const TestUtil = { ...TestCommon }
 module.exports = TestUtil
 
+function techLocations(game) {
+  const lists = []
+  if (Array.isArray(game.state.techRow)) {
+    lists.push(game.state.techRow)
+  }
+  if (Array.isArray(game.state.techPile)) {
+    lists.push(game.state.techPile)
+  }
+  for (const stack of game.state.techStacks || []) {
+    lists.push(stack)
+  }
+  return lists
+}
+
+function findTechTile(game, defId) {
+  for (const list of techLocations(game)) {
+    const index = list.findIndex(tile => tile.definition.defId === defId)
+    if (index >= 0) {
+      return { list, index }
+    }
+  }
+  return null
+}
+
+// Pull a tile out of the row, the pile, or an older game's stacks.
+// A hole in the face-up row is filled from the pile.
+TestUtil.removeTechTile = function(game, defId) {
+  const found = findTechTile(game, defId)
+  if (!found) {
+    return null
+  }
+  const [tile] = found.list.splice(found.index, 1)
+  if (found.list === game.state.techRow && game.state.techPile.length > 0) {
+    found.list.splice(found.index, 0, game.state.techPile.shift())
+  }
+  return tile
+}
+
+// Make a tile available to buy. On the single pile it moves into the face-up
+// row. On the older stacks it becomes the top of its own stack.
+TestUtil.surfaceTechTile = function(game, defId) {
+  if (Array.isArray(game.state.techRow)) {
+    const row = game.state.techRow
+    const already = row.findIndex(tile => tile.definition.defId === defId)
+    if (already >= 0) {
+      const [tile] = row.splice(already, 1)
+      row.unshift(tile)
+      return
+    }
+    const pile = game.state.techPile || []
+    const index = pile.findIndex(tile => tile.definition.defId === defId)
+    if (index < 0) {
+      return
+    }
+    const [tile] = pile.splice(index, 1)
+    const displaced = row.shift()
+    row.unshift(tile)
+    if (displaced) {
+      pile.unshift(displaced)
+    }
+    return
+  }
+  for (const stack of game.state.techStacks || []) {
+    const index = stack.findIndex(tile => tile.definition.defId === defId)
+    if (index >= 0) {
+      const [tile] = stack.splice(index, 1)
+      stack.unshift(tile)
+    }
+  }
+}
+
 
 TestUtil.fixture = function(options = {}) {
   const players = options.players || [
@@ -19,9 +90,10 @@ TestUtil.fixture = function(options = {}) {
   const game = DuneFactory({
     game: 'Dune Imperium: Uprising',
     // Current rules. Placed before ...options so a test can pass an older
-    // version and keep that rules set. Version 7 takes shipping rewards
-    // from the highest space down.
-    version: 7,
+    // version and keep that rules set. Version 8 uses one tech pile and
+    // three face-up tiles. Version 7 takes shipping rewards from the
+    // highest space down.
+    version: 8,
     name: options.name || 'test_game',
     seed: options.seed || 'test_seed',
     players: activePlayers,

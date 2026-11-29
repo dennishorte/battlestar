@@ -454,6 +454,15 @@ function initializeTechStacks(game) {
     return card
   })
   util.array.shuffle(cards, game.random)
+  // Deviation from the printed rule, which splits these into three stacks of
+  // six and only reveals the top of the stack that was bought. Here every
+  // face-down tile is one pile, and the first three are the ones available.
+  if ((game.settings.version || 1) >= 8) {
+    const rowSize = require('./tech.js').TECH_ROW_SIZE
+    game.state.techRow = cards.slice(0, rowSize)
+    game.state.techPile = cards.slice(rowSize)
+    return
+  }
   game.state.techStacks = [[], [], []]
   for (let i = 0; i < cards.length; i++) {
     game.state.techStacks[i % 3].push(cards[i])

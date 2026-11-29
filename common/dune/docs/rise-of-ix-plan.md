@@ -61,7 +61,7 @@ Several intrigue cards already enter an Ix game and still skip the expansion hal
 
 Change the inclusion rule. Do not drop the source filter.
 
-When `useRiseOfIx` is on, also allow compatibility `Rise of Ix`, `Shipping (Rise of Ix)`, and `Tech (Rise of Ix)`, and still require the card's source to be active. When the flag is off, today's filter stays. The ten Bloodlines tiles that reuse the `Rise of Ix` compatibility string stay out unless Bloodlines itself is on, and even then they are not shuffled into the Ix stacks. The three stacks are the 18 files whose source is `Rise of Ix`.
+When `useRiseOfIx` is on, also allow compatibility `Rise of Ix`, `Shipping (Rise of Ix)`, and `Tech (Rise of Ix)`, and still require the card's source to be active. When the flag is off, today's filter stays. The ten Bloodlines tiles that reuse the `Rise of Ix` compatibility string stay out unless Bloodlines itself is on, and even then they are not shuffled into the tech pile. The pile is the 18 files whose source is `Rise of Ix`.
 
 Do not add the three unused conflict cards in this phase. Economic Supremacy is added with Epic (phase 9), by name, so a shuffle cannot drop it.
 
@@ -69,7 +69,7 @@ Foldspace stays out of the Imperium row. When Ilesa is in the game, create a six
 
 Control the Spice stays out of starting decks except the Epic swap of one Dune, the Desert Planet. Its `agentEffects` already run. Exclude it by id, not by leaving its compatibility blocked, so Epic can still find the card.
 
-Tests: with the flag off, deck counts match today. With the flag on, the 35 imperium copies, 17 intrigue cards, 18 Rise of Ix tech tiles, and six leaders are present. The conflict deck is still the Uprising deck. Control the Spice is not in a starting deck. No Bloodlines tech tile is in an Ix stack.
+Tests: with the flag off, deck counts match today. With the flag on, the 35 imperium copies, 17 intrigue cards, 18 Rise of Ix tech tiles, and six leaders are present. The conflict deck is still the Uprising deck. Control the Spice is not in a starting deck. No Bloodlines tech tile is in the tech pile.
 
 ## Phase 2 — Board and pieces
 
@@ -85,7 +85,7 @@ Per player, on the ephemeral player state:
 
 On `game.state`:
 
-- Three tech stacks of six, built only from source `Rise of Ix`, tops face up. Empty stacks stay empty.
+- One tech pile, built only from source `Rise of Ix`. Three tiles are face up. Buying one draws the next from that pile. This deviates from the printed rule, which uses three stacks of six and does not refill an empty stack.
 - Tiles each player owns, and which of those are face down this round.
 - Which control space holds a parked dreadnought, who owns it, and the round it parked. While it is there, that player is the controller for visit income and for the defensive troop. The marker underneath is stored and restored when the dreadnought leaves. Do not keep a second map that `controlMarkers` ignores. Visit income in `playerTurns.js` and the defensive troop in `roundStart.js` both read `controlMarkers` today.
 
@@ -93,7 +93,7 @@ This phase moves a commissioned dreadnought from supply to garrison. It does not
 
 ## Phase 3 — Buying tech
 
-New `systems/tech.js`. Acquire Tech, from a space or a card, is the only way to take a tile. The player picks any face-up top tile, pays, takes the one-time acquire effect, and reveals the next tile. No ownership cap.
+New `systems/tech.js`. Acquire Tech, from a space or a card, is the only way to take a tile. The player picks any face-up tile, pays, takes the one-time acquire effect, and draws the next tile from the single pile. That shared pile is a deviation from the printed three-stack rule. No ownership cap.
 
 Cost never goes below 0.
 
@@ -230,7 +230,7 @@ The engine comes first. Before touching the screen, a headless game must commiss
 
 - Enable the Rise of Ix checkbox: remove `disabled` and the "not yet implemented" label. The Epic checkbox from phase 9 stays disabled until Rise of Ix is checked. Confirm a new lobby saves `useRiseOfIx` and `useEpic`, a started game has both on `game.settings`, and a rematch lobby still has both after another checkbox change.
 - `DuneActionSpaces.vue` and `DuneGame.vue` read the static `dune.res.boardSpaces`. Hiding Assembly Hall, Gather Support, Accept Contract, and Shipping means filtering that list when the flag is on, not only `game.state.boardSpaces`.
-- Show the Ix board: three stacks with the top tile face up, negotiators on the banner, and owned tiles, face down when flipped.
+- Show the Ix board: three face-up tech tiles drawn from one pile, negotiators on the banner, and owned tiles, face down when flipped.
 - Show each freighter, dreadnoughts in garrison and in the conflict, and a parked dreadnought on its control space.
 - Reuse `DuneBoardState`, `DuneConflict`, and the existing resource icons.
 

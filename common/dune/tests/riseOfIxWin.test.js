@@ -9,18 +9,14 @@ function putConflict(game, defId) {
 
 function giveTile(game, playerName, defId) {
   game.testSetBreakpoint('initialization-complete', (g) => {
-    for (const stack of g.state.techStacks) {
-      const index = stack.findIndex(tile => tile.definition.defId === defId)
-      if (index >= 0) {
-        const [tile] = stack.splice(index, 1)
-        if (!g.state.ownedTech[playerName]) {
-          g.state.ownedTech[playerName] = []
-        }
-        g.state.ownedTech[playerName].push(tile)
-        return
-      }
+    const tile = t.removeTechTile(g, defId)
+    if (!tile) {
+      throw new Error(`no tech tile ${defId}`)
     }
-    throw new Error(`missing tile ${defId}`)
+    if (!g.state.ownedTech[playerName]) {
+      g.state.ownedTech[playerName] = []
+    }
+    g.state.ownedTech[playerName].push(tile)
   })
 }
 
