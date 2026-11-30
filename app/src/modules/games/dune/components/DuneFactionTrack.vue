@@ -75,7 +75,13 @@ export default {
 
   computed: {
     players() {
-      return this.game.players.all()
+      const allPlayers = this.game.players.all()
+      if (!allPlayers.length) {
+        return []
+      }
+      const firstIdx = this.game.state.firstPlayerIndex || 0
+      const firstPlayer = allPlayers[firstIdx] || allPlayers[0]
+      return this.game.players.startingWith(firstPlayer)
     },
 
     factionChoiceRequest() {
