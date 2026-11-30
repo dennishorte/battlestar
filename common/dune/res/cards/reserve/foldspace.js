@@ -11,7 +11,7 @@ module.exports = {
   passiveAbility: null,
   agentIcons: ['green', 'purple', 'yellow'],
   factionAccess: ['emperor', 'guild', 'bene-gesserit', 'fremen'],
-  agentAbility: 'Draw a card',
+  agentAbility: '· Draw a card\n· Trash this card',
   revealPersuasion: 0,
   revealSwords: 0,
   revealAbility: null,
@@ -21,6 +21,9 @@ module.exports = {
     {
       type: 'draw',
       amount: 1,
+    },
+    {
+      type: 'trash-self',
     },
   ],
 }

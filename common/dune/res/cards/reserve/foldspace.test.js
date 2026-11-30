@@ -8,7 +8,7 @@ describe('Foldspace', () => {
     expect(card.name).toBe('Foldspace')
     expect(card.source).toBe('Base')
     expect(card.compatibility).toBe('Dune Imperium (Base Only)')
-    expect(card.agentAbility).toBe('Draw a card')
+    expect(card.agentAbility).toBe('· Draw a card\n· Trash this card')
   })
 
   test('agent ability draws a card', () => {
@@ -40,9 +40,11 @@ describe('Foldspace', () => {
     }
 
     // Played Foldspace (-1) and drew one (+1). The space only gives water.
+    // Using it as an agent card trashes it, so it does not stay in play.
     expect(game.zones.byId('dennis.hand').cardlist().length).toBe(handBefore)
     expect(game.zones.byId('dennis.deck').cardlist().length).toBe(deckBefore - 1)
-    expect(game.zones.byId('dennis.played').cardlist().some(c => c.name === 'Foldspace')).toBe(true)
+    expect(game.zones.byId('dennis.played').cardlist().some(c => c.name === 'Foldspace')).toBe(false)
+    expect(game.zones.byId('common.trash').cardlist().some(c => c.name === 'Foldspace')).toBe(true)
     expect(game.players.byName('dennis').water).toBe(2)
   })
 })
