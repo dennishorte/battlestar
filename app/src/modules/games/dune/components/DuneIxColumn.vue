@@ -38,6 +38,10 @@
         <span>Tech</span>
         <span class="pile-count" :title="pileTitle">{{ pileCount }} in pile</span>
       </div>
+      <p v-if="negotiatorNote"
+         class="negotiator-note"
+         :class="{ 'is-none': viewerNegotiators === 0 }"
+         :title="negotiatorTitle">{{ negotiatorNote }}</p>
       <div class="cards">
         <DuneCard v-for="tile in faceUp" :key="tile.id" :card="tile" />
         <div v-if="faceUp.length === 0" class="empty">No tech tiles left</div>
@@ -99,7 +103,7 @@ export default {
 
   components: { DuneCard, DuneContractMarket, ModalBase },
 
-  inject: ['game'],
+  inject: ['actor', 'game'],
 
   computed: {
     orderedPlayers() {
@@ -176,6 +180,34 @@ export default {
           collecting: discs.some(disc => disc.collecting),
         }
       })
+    },
+
+    viewer() {
+      const name = this.actor && this.actor.name
+      if (!name) {
+        return null
+      }
+      return this.game.players.byName(name) || null
+    },
+
+    viewerNegotiators() {
+      if (!this.viewer) {
+        return 0
+      }
+      return this.viewer.negotiators || 0
+    },
+
+    negotiatorNote() {
+      if (!this.viewer) {
+        return ''
+      }
+      const count = this.viewerNegotiators
+      const label = count === 1 ? 'negotiator' : 'negotiators'
+      return `You have ${count} ${label}`
+    },
+
+    negotiatorTitle() {
+      return 'Return a negotiator when you buy a tile to pay 1 less. That discount stacks with a spice or Solari discount.'
     },
 
     faceUp() {
@@ -328,6 +360,18 @@ function inkFor(hex) {
 
 .tech-panel .section-header {
   color: #1f6f78;
+}
+
+.negotiator-note {
+  margin: -.15em 0 .4em;
+  font-size: .78em;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #1f6f78;
+}
+
+.negotiator-note.is-none {
+  color: #8a7a68;
 }
 
 .pile-count {
