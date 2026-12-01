@@ -122,22 +122,14 @@ function _executeEffects(player, card, opts) {
   // Store planned effects now, as changes to the stacks shouldn't affect them.
   let effects = []
 
-  if (this.game.settings.version < 4) {
+  if (opts.artifact) {
+    effects = [card.visibleEffects('dogma')]
+  }
+  else {
     effects = [
       ...this.game.getVisibleEffectsByColor(card.owner, card.color, 'echo'),
       card.visibleEffects('dogma'),
     ]
-  }
-  else {
-    if (opts.artifact) {
-      effects = [card.visibleEffects('dogma')]
-    }
-    else {
-      effects = [
-        ...this.game.getVisibleEffectsByColor(card.owner, card.color, 'echo'),
-        card.visibleEffects('dogma'),
-      ]
-    }
   }
 
   effects = effects.filter(e => e !== undefined)

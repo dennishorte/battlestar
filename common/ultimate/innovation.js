@@ -125,11 +125,6 @@ Innovation.prototype.initializeCards = function() {
 }
 
 Innovation.prototype.initializeExpansions = function() {
-  if (!this.settings.version || this.settings.version < 2) {
-    return
-  }
-
-
   if (this.settings.randomizeExpansions) {
     this.settings.expansions = ['base']
 
@@ -284,12 +279,7 @@ Innovation.prototype.initializeZonesPlayers = function() {
 Innovation.prototype.initializeStartingCards = function() {
   for (const player of this.players.all()) {
     this.actions.draw(player, { exp: 'base', age: 1 })
-    if (this.settings.version < 3 && this.getExpansionList().includes('echo')) {
-      this.actions.draw(player, { exp: 'echo', age: 1 })
-    }
-    else {
-      this.actions.draw(player, { exp: 'base', age: 1 })
-    }
+    this.actions.draw(player, { exp: 'base', age: 1 })
   }
 }
 
@@ -361,7 +351,7 @@ Innovation.prototype.artifact = function() {
     })
     this.log.indent()
 
-    // Build choices with subtitles for sharing info and echo effects
+    // Build choices with subtitles for sharing info
     const choices = ['dogma', 'skip']
     const subtitles = []
 
@@ -374,11 +364,6 @@ Innovation.prototype.artifact = function() {
     }
     if (artifact.checkHasDemandExplicit() && shareInfo.demanding.length > 0) {
       subtitles.push(`demand ${shareInfo.demanding.map(p => p.name).join(', ')}`)
-    }
-
-    const effects = this.getVisibleEffectsByColor(player, artifact.color, 'echo')
-    if (effects.length > 0 && this.settings.version < 4) {
-      subtitles.push(`${effects.length} echo effects will trigger`)
     }
 
     if (subtitles.length > 0) {
@@ -622,47 +607,25 @@ Innovation.prototype.checkAchievementAvailable = function(name) {
 // rule for Figures is checked first, then Echoes, then Unseen.
 Innovation.prototype.getBaseDrawExpansion = function(player) {
   const isFirstBaseDraw = player.isFirstBaseDraw()
+  let exp = 'base'
 
-  if (this.settings.version < 5) {
-    if (this.getExpansionList().includes('echo')) {
-      const topAges = this
-        .cards.tops(player)
-        .map(c => c.getAge())
-        .sort((l, r) => l - r)
-        .reverse()
+  if (this.getExpansionList().includes('echo')) {
+    const topAges = this
+      .cards.tops(player)
+      .map(c => c.getAge())
+      .sort((l, r) => l - r)
+      .reverse()
 
-      if (topAges.length === 1 || (topAges.length > 1 && topAges[0] != topAges[1])) {
-        return 'echo'
-      }
+    if (topAges.length === 1 || (topAges.length > 1 && topAges[0] != topAges[1])) {
+      exp = 'echo'
     }
-    if (this.getExpansionList().includes('usee')) {
-      if (isFirstBaseDraw) {
-        return 'usee'
-      }
-    }
-    return 'base'
   }
-  else {
-    let exp = 'base'
-
-    if (this.getExpansionList().includes('echo')) {
-      const topAges = this
-        .cards.tops(player)
-        .map(c => c.getAge())
-        .sort((l, r) => l - r)
-        .reverse()
-
-      if (topAges.length === 1 || (topAges.length > 1 && topAges[0] != topAges[1])) {
-        exp = 'echo'
-      }
+  if (this.getExpansionList().includes('usee')) {
+    if (isFirstBaseDraw) {
+      exp = 'usee'
     }
-    if (this.getExpansionList().includes('usee')) {
-      if (isFirstBaseDraw) {
-        exp = 'usee'
-      }
-    }
-    return exp
   }
+  return exp
 }
 
 // Given a target age and expansion, cascade through empty decks to find
