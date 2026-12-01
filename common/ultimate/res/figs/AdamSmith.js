@@ -4,7 +4,7 @@ module.exports = {
   color: `green`,
   age: 6,
   expansion: `figs`,
-  biscuits: `pfcc`,
+  biscuits: `phcc`,
   dogmaBiscuit: `c`,
   karma: [
     `Each {c} on your board provides two additional {c}.`,
