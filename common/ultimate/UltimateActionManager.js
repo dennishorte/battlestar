@@ -553,7 +553,8 @@ class UltimateActionManager extends BaseActionManager {
   // Zero valid cards still reveal and continue, via _proveNoValidCards.
   // Filters marked filterIsPublic only use the printed age and expansion,
   // which are already visible, so auto-picking those does not leak.
-  // Games saved before version 6 keep the old auto-pick.
+  // Games saved before version 6 auto-pick a single hidden match.
+  // Version 6 always asks. Version 7 auto-takes when the whole zone is taken.
   _shouldPromptHiddenDemandChoice(cards, opts={}, takeCount=cards.length) {
     if (opts.filterIsPublic) {
       return false
@@ -585,6 +586,12 @@ class UltimateActionManager extends BaseActionManager {
 
     if (idsByZone.size === 0) {
       return false
+    }
+
+    // Version 6 always asks, so a saved game keeps the prompt it already
+    // recorded. Version 7 (and unversioned tests) may skip it.
+    if (version != null && version < 7) {
+      return true
     }
 
     // Leaving any offered card behind means the taken set is not the whole

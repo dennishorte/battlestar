@@ -118,8 +118,43 @@ describe('Feudalism', () => {
     })
   })
 
-  test('dogma: only hand card is eligible, so it is transferred without asking', () => {
+  test('dogma: version 6 still asks for the only eligible hand card', () => {
     const game = t.fixtureFirstPlayer({ version: 6 })
+    t.setBoard(game, {
+      dennis: {
+        purple: ['Feudalism', 'Code of Laws'],
+      },
+      micah: {
+        hand: ['The Wheel'],
+      },
+    })
+
+    let request = game.run()
+    request = t.choose(game, 'Dogma.Feudalism')
+
+    expect(request.selectors[0].actor).toBe('micah')
+    expect(request.selectors[0].choices.map(choice => choice.id)).toEqual(['The Wheel'])
+
+    request = t.choose(game, 'The Wheel')
+    request = t.choose(game, 'purple')
+
+    t.testIsSecondPlayer(game)
+    t.testBoard(game, {
+      dennis: {
+        purple: {
+          cards: ['Feudalism', 'Code of Laws'],
+          splay: 'left',
+        },
+        hand: ['The Wheel'],
+      },
+      micah: {
+        hand: [],
+      },
+    })
+  })
+
+  test('dogma: only hand card is eligible, so it is transferred without asking', () => {
+    const game = t.fixtureFirstPlayer({ version: 7 })
     t.setBoard(game, {
       dennis: {
         purple: ['Feudalism', 'Code of Laws'],

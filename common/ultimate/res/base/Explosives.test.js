@@ -37,8 +37,42 @@ describe('Explosives', () => {
     })
   })
 
-  test('dogma: whole hand is transferred without asking', () => {
+  test('dogma: version 6 still asks when the whole hand is transferred', () => {
     const game = t.fixtureFirstPlayer({ version: 6 })
+    t.setBoard(game, {
+      dennis: {
+        red: ['Explosives'],
+      },
+      micah: {
+        hand: ['Agriculture', 'Construction', 'Gunpowder'],
+      },
+      decks: {
+        base: {
+          7: ['Bicycle'],
+        },
+      },
+    })
+
+    let request = game.run()
+    request = t.choose(game, 'Dogma.Explosives')
+    request = t.choose(game, 'Gunpowder')
+    request = t.choose(game, 'Construction')
+    request = t.choose(game, 'Agriculture')
+
+    t.testIsSecondPlayer(game)
+    t.testBoard(game, {
+      dennis: {
+        red: ['Explosives'],
+        hand: ['Agriculture', 'Construction', 'Gunpowder'],
+      },
+      micah: {
+        hand: ['Bicycle'],
+      },
+    })
+  })
+
+  test('dogma: whole hand is transferred without asking', () => {
+    const game = t.fixtureFirstPlayer({ version: 7 })
     t.setBoard(game, {
       dennis: {
         red: ['Explosives'],
