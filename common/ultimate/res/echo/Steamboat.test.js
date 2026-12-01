@@ -57,7 +57,7 @@ describe("Steamboat", () => {
     let request
     request = game.run()
     request = t.choose(game, 'Dogma.Steamboat')
-    request = t.choose(game, 'Sailing')
+    // Sailing is the only card in the score pile, so it is transferred without asking.
 
     t.testIsSecondPlayer(game)
     t.testBoard(game, {

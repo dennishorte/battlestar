@@ -348,16 +348,18 @@ class UltimateActionManager extends BaseActionManager {
     let cardsRemaining = [...cards]
     let selected = []
 
+    // A single highest/lowest card would otherwise be taken with no prompt.
+    // During a demand transfer from a face-down zone, that skip tells everyone
+    // the card was the only match. Skip the prompt only when this transfer
+    // takes every card in the zone — that count is already visible.
+    const demandPrompts = opts.forTransfer
+      && this._shouldPromptHiddenDemandChoice(cards, opts, count)
+
     while (numRemaining > 0 && cardsRemaining.length > 0) {
       const choices = pred(cardsRemaining)
       cardsRemaining = cardsRemaining.filter(card => !choices.includes(card))
 
-      // A single highest/lowest card would otherwise be taken with no prompt.
-      // During a demand transfer from a face-down zone, that skip tells everyone
-      // the card was the only match. Ask even when the set is fully determined.
-      const mustPrompt = opts.forTransfer
-        && choices.length > 0
-        && this._shouldPromptHiddenDemandChoice(choices, opts)
+      const mustPrompt = demandPrompts && choices.length > 0
       if (choices.length <= numRemaining && !mustPrompt) {
         selected = selected.concat(choices)
         numRemaining -= choices.length
@@ -411,7 +413,8 @@ class UltimateActionManager extends BaseActionManager {
 
     // `forTransfer` is an internal flag, not a selector field.
     if (opts.forTransfer) {
-      const prompt = this._shouldPromptHiddenDemandChoice(cards, opts)
+      const takeCount = this._forcedTakeCount(cards, opts)
+      const prompt = this._shouldPromptHiddenDemandChoice(cards, opts, takeCount)
       opts = { ...opts }
       delete opts.forTransfer
       if (prompt) {
@@ -529,14 +532,29 @@ class UltimateActionManager extends BaseActionManager {
     return selector.minMax({ ...opts, min, choices: new Array(numChoices) }).min > 0
   }
 
+  // How many of `cards` an automatic response would take. The engine takes
+  // every offered card when the required minimum is at least that long, and
+  // takes nothing otherwise. A real choice of some-but-not-all returns 0.
+  _forcedTakeCount(cards, opts) {
+    let min = opts.min
+    if (this.state.dogmaInfo?.mayIsMust) {
+      min = Math.max(1, min || 1)
+    }
+    const forced = selector.minMax({ ...opts, min, choices: cards }).min
+    return forced >= cards.length ? cards.length : 0
+  }
+
   // A demand that transfers from a face-down zone (hand, score, forecast,
-  // safe, achievements) must not auto-pick when only one card qualifies.
-  // Auto-picking tells every other player the valid set had that exact size.
+  // safe, achievements) must not auto-pick unless every card in that zone
+  // is taken. Auto-picking a smaller set tells every other player exactly
+  // how many cards matched. The zone's size is already visible, so taking
+  // the whole zone reveals nothing new.
+  // `takeCount` is how many of `cards` will be taken with no real choice.
   // Zero valid cards still reveal and continue, via _proveNoValidCards.
   // Filters marked filterIsPublic only use the printed age and expansion,
   // which are already visible, so auto-picking those does not leak.
   // Games saved before version 6 keep the old auto-pick.
-  _shouldPromptHiddenDemandChoice(cards, opts={}) {
+  _shouldPromptHiddenDemandChoice(cards, opts={}, takeCount=cards.length) {
     if (opts.filterIsPublic) {
       return false
     }
@@ -547,14 +565,43 @@ class UltimateActionManager extends BaseActionManager {
     if (!this.state.dogmaInfo?.isDemandEffect) {
       return false
     }
-    return cards.some(card => {
+
+    const idsByZone = new Map()
+    for (const card of cards) {
       const resolved = this._resolveChoiceCard(card)
       if (!resolved?.zone?.kind) {
-        return false
+        continue
       }
       const kind = resolved.zone.kind()
-      return kind === 'private' || kind === 'hidden'
-    })
+      if (kind !== 'private' && kind !== 'hidden') {
+        continue
+      }
+      const zone = resolved.zone
+      if (!idsByZone.has(zone.id)) {
+        idsByZone.set(zone.id, { zone, ids: new Set() })
+      }
+      idsByZone.get(zone.id).ids.add(resolved.id)
+    }
+
+    if (idsByZone.size === 0) {
+      return false
+    }
+
+    // Leaving any offered card behind means the taken set is not the whole
+    // zone, even if every offered card would have been a legal choice.
+    if (takeCount < cards.length) {
+      return true
+    }
+
+    for (const { zone, ids } of idsByZone.values()) {
+      const zoneIds = new Set(zone.cardlist().map(card => card.id))
+      const takenIsWholeZone = ids.size === zoneIds.size
+        && [...ids].every(id => zoneIds.has(id))
+      if (!takenIsWholeZone) {
+        return true
+      }
+    }
+    return false
   }
 
   _resolveChoiceCard(card) {

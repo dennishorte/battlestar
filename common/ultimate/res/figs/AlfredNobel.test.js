@@ -30,10 +30,9 @@ describe('Alfred Nobel', () => {
       let request
       request = game.run()
       request = t.choose(game, 'Dogma.Construction')
-      // Exactly two cards, and both must be transferred. Micah still picks them
-      // so the demand does not reveal that the hand had no other choice.
-      request = t.choose(game, 'Gunpowder', 'Currency')
-      request = t.choose(game, 'auto') // Auto-order the transfer
+      // Both hand cards must be transferred, so which cards is not a choice.
+      // The transfer order still is.
+      request = t.choose(game, 'auto')
       // Construction's second effect draws a {2}
       // Karma triggers: junk all cards in age 7 deck first
 

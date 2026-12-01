@@ -25,7 +25,7 @@ describe('Secret History', () => {
     let request
     request = game.run()
     request = t.choose(game, 'Dogma.Secret History')
-    request = t.choose(game, '**base-1* (micah)')
+    // The only secret is the whole safe, so it is transferred without asking.
 
     t.testIsSecondPlayer(game)
     t.testBoard(game, {
@@ -67,7 +67,7 @@ describe('Secret History', () => {
     let request
     request = game.run()
     request = t.choose(game, 'Dogma.Secret History')
-    request = t.choose(game, '**base-1* (micah)')
+    // The only secret is the whole safe, so it is transferred without asking.
 
     t.testIsSecondPlayer(game)
     t.testBoard(game, {

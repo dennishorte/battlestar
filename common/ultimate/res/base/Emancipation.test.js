@@ -41,7 +41,7 @@ describe('Emancipation', () => {
     })
   })
 
-  test('dogma: one card in hand still asks', () => {
+  test('dogma: one card in hand is transferred without asking', () => {
     const game = t.fixtureFirstPlayer({ version: 6 })
     t.setBoard(game, {
       dennis: {
@@ -60,10 +60,8 @@ describe('Emancipation', () => {
     let request = game.run()
     request = t.choose(game, 'Dogma.Emancipation')
 
-    expect(request.selectors[0].actor).toBe('micah')
-    expect(request.selectors[0].choices.map(choice => choice.id)).toEqual(['The Wheel'])
+    expect(request.selectors[0].actor).toBe('dennis')
 
-    request = t.choose(game, 'The Wheel')
     request = t.choose(game, 'purple')
 
     t.testIsSecondPlayer(game)

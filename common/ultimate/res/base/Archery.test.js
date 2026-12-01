@@ -55,7 +55,7 @@ describe('Archery', () => {
     let request
     request = game.run()
     request = t.choose(game, 'Dogma.Archery')
-    request = t.choose(game, 'Tools')
+    // The drawn card is the only card in hand, so it is transferred without asking.
 
     t.testBoard(game, {
       dennis: {
@@ -81,7 +81,7 @@ describe('Archery', () => {
     let request
     request = game.run()
     request = t.choose(game, 'Dogma.Archery')
-    request = t.choose(game, 'City States')
+    // The only hand card is transferred without asking.
     request = t.choose(game, '**base-1*')
 
     expect(t.dennis(game).availableAchievementsByAge( 1)).toHaveLength(0)
@@ -101,7 +101,7 @@ describe('Archery', () => {
     let request
     request = game.run()
     request = t.choose(game, 'Dogma.Archery')
-    request = t.choose(game, 'City States')
+    // The only hand card is transferred without asking.
     request = t.choose(game, '**base-2*')
 
     expect(t.dennis(game).availableAchievementsByAge( 1)).toHaveLength(1)

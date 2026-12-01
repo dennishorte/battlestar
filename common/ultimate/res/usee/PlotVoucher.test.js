@@ -29,7 +29,7 @@ describe('Plot Voucher', () => {
     let request
     request = game.run()
     request = t.choose(game, 'Dogma.Plot Voucher')
-    request = t.choose(game, 'Navigation')
+    // Navigation is the only card in hand, so the demand transfers it without asking.
 
     t.testIsSecondPlayer(game)
     t.testBoard(game, {
