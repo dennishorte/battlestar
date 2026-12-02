@@ -13,16 +13,27 @@ module.exports = {
       args: { player , card: this},
     })
   },
-  onBuildRoom(game, player) {
-    player.furnisherDiscount = true
-    game.log.add({
-      template: '{player} can play an improvement for 1 wood less',
-      args: { player },
-    })
+  onBuildRoom(game, player, _roomType, count = 1) {
+    const times = count > 0 ? count : 1
+    for (let i = 0; i < times; i++) {
+      game.log.add({
+        template: '{player} may build or play an improvement for 1 wood less',
+        args: { player },
+      })
+      // Keep the discount on for the whole offer. Cost checks run many times
+      // before payment, so the flag must not be spent on the first lookup.
+      const previous = player.furnisherDiscount
+      player.furnisherDiscount = true
+      try {
+        game.actions.buildImprovement(player)
+      }
+      finally {
+        player.furnisherDiscount = previous
+      }
+    }
   },
   modifyImprovementCost(player, cost) {
     if (player.furnisherDiscount && cost.wood && cost.wood > 0) {
-      player.furnisherDiscount = false
       return { ...cost, wood: cost.wood - 1 }
     }
     return cost
