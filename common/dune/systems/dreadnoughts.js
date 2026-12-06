@@ -360,6 +360,7 @@ function settleConflictDreadnoughts(game, winner) {
     const [choice] = game.actions.choose(winner, open.map(id => game.actions.option({
       id,
       title: spaceName(game, id),
+      kind: 'board-space',
     })), { title: 'Park a dreadnought' })
     const choiceId = typeof choice === 'object' ? choice.id : choice
     location = open.find(id => id === choiceId)

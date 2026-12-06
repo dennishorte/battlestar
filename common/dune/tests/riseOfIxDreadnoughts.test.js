@@ -187,6 +187,12 @@ describe('Rise of Ix dreadnoughts in the fight', () => {
     })
     game.run()
     advance(game, () => false, title => title === 'Park a dreadnought')
+    const request = game.waiting.selectors[0]
+    expect(request.choices.map(choice => ({ id: choice.id, title: choice.title, kind: choice.kind }))).toEqual([
+      { id: 'arrakeen', title: 'Arrakeen', kind: 'board-space' },
+      { id: 'spice-refinery', title: 'Spice Refinery', kind: 'board-space' },
+      { id: 'imperial-basin', title: 'Imperial Basin', kind: 'board-space' },
+    ])
     t.choose(game, 'Arrakeen')
 
     const dennis = game.players.byName('dennis')
