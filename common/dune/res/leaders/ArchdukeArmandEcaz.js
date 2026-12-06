@@ -27,14 +27,20 @@ module.exports = {
       return
     }
 
-    const playedZone = game.zones.byId(`${player.name}.played`)
-    const playedCards = playedZone.cardlist()
-    if (playedCards.length === 0) {
+    // Cards played on Agent turns and cards revealed this turn are both in play.
+    const inPlay = []
+    for (const zoneName of ['played', 'revealed']) {
+      const zone = game.zones.byId(`${player.name}.${zoneName}`)
+      if (zone) {
+        inPlay.push(...zone.cardlist())
+      }
+    }
+    if (inPlay.length === 0) {
       return
     }
     const choices = [
       game.actions.option({ id: 'pass', title: 'Pass' }),
-      ...playedCards.map(c => game.actions.cardOption(c, 'imperium-card')),
+      ...inPlay.map(c => game.actions.cardOption(c, 'imperium-card')),
     ]
     const [choice] = game.actions.choose(player, choices, {
       title: 'Coordination: Trash a card in play?',
@@ -42,8 +48,8 @@ module.exports = {
     const choiceId = typeof choice === 'object' ? choice.id : choice
     if (choiceId !== 'pass' && choice !== 'Pass') {
       const card = typeof choice === 'object'
-        ? playedCards.find(c => c.id === choice.id)
-        : playedCards.find(c => c.name === choice)
+        ? inPlay.find(c => c.id === choice.id)
+        : inPlay.find(c => c.name === choice)
       if (card) {
         deckEngine.trashCard(game, card, player)
         game.log.add({

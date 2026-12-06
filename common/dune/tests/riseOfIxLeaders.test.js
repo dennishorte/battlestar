@@ -69,6 +69,56 @@ describe('Rise of Ix leaders', () => {
     expect(game.zones.byId('common.trash').cardlist().some(card => card.name === 'Diplomacy')).toBe(true)
   })
 
+  test('Armand can trash a card revealed this turn, not only an agent card', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      leaders: { dennis: armand },
+      dennis: {
+        handExact: ['Dagger'],
+        played: ['Diplomacy'],
+      },
+      boardSpaces: {
+        'high-council': ['dennis'],
+        arrakeen: ['dennis'],
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Reveal Turn')
+
+    expect(t.currentChoices(game)).toEqual(expect.arrayContaining(['Diplomacy', 'Dagger', 'Pass']))
+
+    t.choose(game, 'Dagger')
+
+    const trashed = game.zones.byId('common.trash').cardlist().map(card => card.name)
+    expect(trashed).toContain('Dagger')
+    expect(trashed).not.toContain('Diplomacy')
+    const kept = ['played', 'revealed', 'discard'].some(zone =>
+      game.zones.byId(`dennis.${zone}`).cardlist().some(card => card.name === 'Diplomacy')
+    )
+    expect(kept).toBe(true)
+  })
+
+  test('Armand offers Coordination when the only cards in play were just revealed', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      leaders: { dennis: armand },
+      dennis: { handExact: ['Dagger'] },
+      boardSpaces: {
+        'high-council': ['dennis'],
+        arrakeen: ['dennis'],
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Reveal Turn')
+
+    expect(waitingTitle(game)).toMatch(/Coordination/)
+    t.choose(game, 'Dagger')
+
+    expect(game.zones.byId('common.trash').cardlist().some(card => card.name === 'Dagger')).toBe(true)
+  })
+
   test('Armand does not offer the trash with only one colored agent', () => {
     const game = t.fixture({ useRiseOfIx: true })
     t.setBoard(game, {
