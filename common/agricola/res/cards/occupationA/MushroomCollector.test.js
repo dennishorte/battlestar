@@ -20,10 +20,37 @@ describe('Mushroom Collector', () => {
     t.testBoard(game, {
       dennis: {
         occupations: ['mushroom-collector-a108'],
-        wood: 3, // Started with 1, took 3 from Forest = 4, exchanged 1 = 3 (exchanged wood goes back on space)
+        wood: 3, // Started with 1, took 3 from Forest = 4, exchanged 1 = 3
         food: 2, // 0 + 2 from exchange
       },
     })
+    expect(game.state.actionSpaces['take-wood'].accumulated).toBe(1)
+  })
+
+  test('puts the exchanged wood back on the space that was used', () => {
+    const game = t.fixture({ cardSets: ['occupationA'], numPlayers: 3 })
+    t.setBoard(game, {
+      firstPlayer: 'dennis',
+      dennis: {
+        occupations: ['mushroom-collector-a108'],
+        wood: 0,
+        food: 0,
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Grove')
+    t.choose(game, 'Exchange 1 wood for 2 food')
+
+    t.testBoard(game, {
+      dennis: {
+        occupations: ['mushroom-collector-a108'],
+        wood: 1, // 2 from Grove, exchanged 1
+        food: 2,
+      },
+    })
+    expect(game.state.actionSpaces.grove.accumulated).toBe(1)
+    expect(game.state.actionSpaces['take-wood'].accumulated).toBe(3)
   })
 
   test('can skip the exchange', () => {

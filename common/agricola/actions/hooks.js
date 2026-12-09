@@ -68,9 +68,10 @@ AgricolaActionManager.prototype.callOnAnyBeforeSowHooks = function(actingPlayer)
 }
 
 /**
- * Offer wood for food exchange (Basket, Mushroom Collector)
+ * Offer wood for food exchange (Basket, Mushroom Collector).
+ * The wood goes back on the accumulation space that was just used.
  */
-AgricolaActionManager.prototype.offerWoodForFoodExchange = function(player, card, exchange) {
+AgricolaActionManager.prototype.offerWoodForFoodExchange = function(player, card, exchange, actionId) {
   const choices = [
     this.option({ id: 'exchange', title: `Exchange ${exchange.wood} wood for ${exchange.food} food` }),
     this.option({ id: 'skip', title: 'Skip' }),
@@ -88,9 +89,8 @@ AgricolaActionManager.prototype.offerWoodForFoodExchange = function(player, card
       template: '{player} exchanges {wood} wood for {food} food using {card}',
       args: { player, wood: exchange.wood, food: exchange.food, card: card },
     })
-    // Put wood back on accumulation space (per card text)
-    const actionSpace = this.game.state.actionSpaces['take-wood']
-    if (actionSpace) {
+    const actionSpace = this.game.state.actionSpaces[actionId]
+    if (actionSpace && typeof actionSpace.accumulated === 'number') {
       actionSpace.accumulated += exchange.wood
     }
   }

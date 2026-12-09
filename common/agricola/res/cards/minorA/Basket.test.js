@@ -21,6 +21,31 @@ describe('Basket', () => {
         minorImprovements: ['basket-a056'],
       },
     })
+    expect(game.state.actionSpaces['take-wood'].accumulated).toBe(2)
+  })
+
+  test('puts the exchanged wood back on the space that was used', () => {
+    const game = t.fixture({ numPlayers: 3 })
+    t.setBoard(game, {
+      firstPlayer: 'dennis',
+      dennis: {
+        minorImprovements: ['basket-a056'],
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Grove')
+    t.choose(game, 'Exchange 2 wood for 3 food')
+
+    t.testBoard(game, {
+      dennis: {
+        wood: 0, // 2 from Grove, both exchanged
+        food: 3,
+        minorImprovements: ['basket-a056'],
+      },
+    })
+    expect(game.state.actionSpaces.grove.accumulated).toBe(2)
+    expect(game.state.actionSpaces['take-wood'].accumulated).toBe(3)
   })
 
   test('can skip the exchange', () => {

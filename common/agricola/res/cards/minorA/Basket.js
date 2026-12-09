@@ -11,9 +11,9 @@ module.exports = {
   matches_onAction(game, player, actionId) {
     return game.isWoodAccumulationSpace(actionId)
   },
-  onAction(game, player, _actionId) {
+  onAction(game, player, actionId) {
     if (player.wood >= 2) {
-      game.actions.offerWoodForFoodExchange(player, this, { wood: 2, food: 3 })
+      game.actions.offerWoodForFoodExchange(player, this, { wood: 2, food: 3 }, actionId)
     }
   },
 }
