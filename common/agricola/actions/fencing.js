@@ -16,12 +16,11 @@ AgricolaActionManager.prototype.buildFences = function(player, options = {}) {
   while (continueBuilding) {
     // Check if player can build any fences (accounting for free fences from cards)
     if (!freeBuild) {
-      const hasFreeOverhaulFences = (player._overhaulFreeFences || 0) > 0
       const hasFieldFenceDiscount = !!player._fieldFencesActive
       const hasFarmRedevFreeFences = (player._farmRedevelopmentFreeFences || 0) > 0
       const hasCardFreeFences = player.getActiveCards().some(c => c.hasHook('getFreeFences') && c.callHook('getFreeFences', this.game) > 0)
       const hasGrainSubstitution = player.grain > 0 && player._getGrainSubstitutionLimit() > 0
-      if (player.wood < 1 && player.getFreeFenceCount() === 0 && !hasFreeOverhaulFences && !hasFieldFenceDiscount && !hasFarmRedevFreeFences && !hasCardFreeFences && !hasGrainSubstitution) {
+      if (player.wood < 1 && player.getFreeFenceCount() === 0 && !hasFieldFenceDiscount && !hasFarmRedevFreeFences && !hasCardFreeFences && !hasGrainSubstitution) {
         if (totalFencesBuilt === 0) {
           this.log.add({
             template: '{player} has no wood for fences',
@@ -63,7 +62,7 @@ AgricolaActionManager.prototype.buildFences = function(player, options = {}) {
     // Ask if player wants to build another pasture
     const canAffordMore = freeBuild
       || player.wood >= 1 || player.getFreeFenceCount() > 0
-      || (player._overhaulFreeFences || 0) > 0 || !!player._fieldFencesActive
+      || !!player._fieldFencesActive
       || (player._farmRedevelopmentFreeFences || 0) > 0
       || (player.grain > 0 && player._getGrainSubstitutionLimit() > 0)
     if (canAffordMore && remainingFences - result.fencesBuilt > 0) {

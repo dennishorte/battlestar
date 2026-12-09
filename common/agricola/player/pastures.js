@@ -603,10 +603,6 @@ AgricolaPlayer.prototype.validatePastureSelection = function(spaces, options) {
     // Non-palisade fences: normal cost (1 wood each, with modifiers); palisade fences: 2 wood each
     let woodCost = this.applyFenceCostModifiers(nonPalisadeFences.length, this._countEdgeFences(nonPalisadeFences))
     woodCost += palisadeFences.length * 2
-    // Overhaul free fence discount (validation only — don't decrement)
-    if (this._overhaulFreeFences > 0) {
-      woodCost = Math.max(0, woodCost - this._overhaulFreeFences)
-    }
     // Field Fences discount: fences adjacent to fields are free
     if (this._fieldFencesActive) {
       woodCost = Math.max(0, woodCost - this._countFieldAdjacentFences(fences))
@@ -732,12 +728,6 @@ AgricolaPlayer.prototype.buildPasture = function(spaces, options) {
       if (card.hasHook('consumeFenceCost')) {
         card.callHook('consumeFenceCost', this, nonPalisadeFences.length)
       }
-    }
-    // Overhaul free fence discount — decrement the counter
-    if (this._overhaulFreeFences > 0) {
-      const discount = Math.min(woodCost, this._overhaulFreeFences)
-      woodCost -= discount
-      this._overhaulFreeFences -= discount
     }
     // Field Fences discount: fences adjacent to fields are free
     if (this._fieldFencesActive) {
