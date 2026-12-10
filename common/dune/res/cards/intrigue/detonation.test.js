@@ -1,6 +1,7 @@
 'use strict'
 
 const t = require('../../../testutil.js')
+const selector = require('../../../../lib/selector.js')
 const card = require('./detonation.js')
 
 describe("detonation", () => {
@@ -100,6 +101,74 @@ describe("detonation", () => {
     const dennis = game.players.byName('dennis')
     expect(game.state.conflict.deployedTroops.dennis).toBe(2)
     expect(dennis.strength).toBe(4)
+  })
+
+  test('plot: troops and dreadnoughts share one deploy dialog', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      shieldWall: false,
+      dennis: { intrigue: ['Detonation'], troopsInGarrison: 3 },
+    })
+    game.testSetBreakpoint('after-round-start', (g) => {
+      g.players.byName('dennis').setCounter('dreadnoughtsInGarrison', 2, { silent: true })
+    })
+    game.run()
+
+    t.playPlot(game, 'Detonation')
+    t.choose(game, 'Deploy up to 4 Troops to Conflict')
+
+    const request = game.waiting.selectors[0]
+    expect(request.title).toBe('Deploy troops to the Conflict')
+    expect(request.count).toBe(2)
+    expect(request.maxCost).toBe(4)
+    expect(t.currentChoices(game)).toEqual(['Troops', 'Dreadnoughts'])
+    expect(request.choices[0].choices.map(choice => choice.title)).toEqual([
+      'Deploy 0 troops',
+      'Deploy 1 troop',
+      'Deploy 2 troops',
+      'Deploy 3 troops',
+    ])
+    expect(request.choices[1].choices.map(choice => choice.title)).toEqual([
+      'Deploy 0 dreadnoughts',
+      'Deploy 1 dreadnought',
+      'Deploy 2 dreadnoughts',
+    ])
+    expect(selector.validate(request, {
+      title: request.title,
+      selection: [
+        { title: 'Troops', selection: ['Deploy 3 troops'] },
+        { title: 'Dreadnoughts', selection: ['Deploy 2 dreadnoughts'] },
+      ],
+    }).valid).toBe(false)
+
+    t.choose(game, 'Troops.Deploy 2 troops', 'Dreadnoughts.Deploy 2 dreadnoughts')
+
+    const dennis = game.players.byName('dennis')
+    expect(dennis.troopsInGarrison).toBe(1)
+    expect(dennis.dreadnoughtsInGarrison).toBe(0)
+    expect(dennis.dreadnoughtsInConflict).toBe(2)
+    expect(game.state.conflict.deployedTroops.dennis).toBe(2)
+  })
+
+  test('plot: a garrison of only dreadnoughts can still deploy', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      shieldWall: false,
+      dennis: { intrigue: ['Detonation'], troopsInGarrison: 0 },
+    })
+    game.testSetBreakpoint('after-round-start', (g) => {
+      g.players.byName('dennis').setCounter('dreadnoughtsInGarrison', 1, { silent: true })
+    })
+    game.run()
+
+    t.playPlot(game, 'Detonation')
+    expect(t.currentChoices(game)).toContain('Deploy up to 4 Troops to Conflict')
+    t.choose(game, 'Deploy up to 4 Troops to Conflict')
+    t.choose(game, 'Deploy 1 dreadnought')
+
+    const dennis = game.players.byName('dennis')
+    expect(dennis.dreadnoughtsInGarrison).toBe(0)
+    expect(dennis.dreadnoughtsInConflict).toBe(1)
   })
 
   test('plot: pass declines both branches', () => {

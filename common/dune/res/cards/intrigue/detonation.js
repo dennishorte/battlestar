@@ -1,6 +1,8 @@
 'use strict'
 
-const deploy = require('../../../systems/deploy.js')
+const dreadnoughts = require('../../../systems/dreadnoughts.js')
+
+const DEPLOY_LIMIT = 4
 
 module.exports = {
   id: "detonation",
@@ -23,11 +25,14 @@ module.exports = {
   plotText: "Blow the Shield Wall OR Deploy up to 4 Troops from your garrison to the Conflict",
 
   plotEffect(game, player) {
+    const garrisonChoices = () => dreadnoughts.listGarrisonChoices(game, player, DEPLOY_LIMIT)
+    const canDeploy = garrisonChoices().some(option => option.troops > 0 || option.ships > 0)
+
     const choices = []
     if (game.state.shieldWall) {
       choices.push(game.actions.option({ id: 'shield', title: 'Blow the Shield Wall' }))
     }
-    if (player.troopsInGarrison > 0) {
+    if (canDeploy) {
       choices.push(game.actions.option({ id: 'deploy', title: 'Deploy up to 4 Troops to Conflict' }))
     }
     choices.push(game.actions.option({ id: 'pass', title: 'Pass' }))
@@ -40,17 +45,12 @@ module.exports = {
       game.log.add({ template: '{player} destroys the Shield Wall!', args: { player } })
     }
     else if (isDeploy) {
-      const max = Math.min(4, player.troopsInGarrison)
-      const deployChoices = []
-      for (let i = 1; i <= max; i++) {
-        deployChoices.push(game.actions.option({ id: `deploy-${i}`, title: `Deploy ${i}` }))
+      const picked = dreadnoughts.chooseDeployment(game, player, garrisonChoices, {
+        title: 'Deploy troops to the Conflict',
+      })
+      if (picked && (picked.troops > 0 || picked.ships > 0)) {
+        dreadnoughts.deploySelected(game, player, picked.troops, picked.ships)
       }
-      const [dc] = game.actions.choose(player, deployChoices, { title: 'How many?' })
-      const dcId = typeof dc === 'object' ? dc.id : null
-      const count = dcId
-        ? parseInt(dcId.replace('deploy-', ''))
-        : parseInt(String(dc).match(/\d+/)[0])
-      deploy.deployFromGarrison(game, player, count)
     }
   },
 
