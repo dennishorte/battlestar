@@ -166,20 +166,31 @@ function pickedFromSelection(selected) {
 }
 
 /**
- * Ask which units to deploy. Rules version 6 puts each kind in its own
- * top-level group of one request, so the player picks troops and dreadnoughts
- * together. A shared limit is a cost on those counts: the request stays
- * invalid until the mix fits. Older games get the single combined list their
- * stored answers expect.
- * Returns { troops, ships } or null when the player continues without deploying.
+ * Ask which units to deploy, then move them from the garrison to the Conflict.
+ * Rules version 6 puts each kind in its own top-level group of one request, so
+ * the player picks troops and dreadnoughts together. A shared limit is a cost
+ * on those counts: the request stays invalid until the mix fits. Older games
+ * get the single combined list their stored answers expect.
+ * Returns { troops, ships } for the units that moved, or null when nothing did.
  */
 function chooseDeployment(game, player, optionsOrFn, opts = {}) {
-  const chooseOpts = { title: opts.title }
+  const chooseOpts = { title: opts.title || 'Deploy troops to the Conflict' }
   if (opts.window) {
     chooseOpts.window = opts.window
   }
   const selected = game.actions.choose(player, () => describeDeploy(game, readOptions(optionsOrFn), opts), chooseOpts)
-  return pickedFromSelection(selected)
+  const picked = pickedFromSelection(selected)
+  if (!picked || (picked.troops <= 0 && picked.ships <= 0)) {
+    return null
+  }
+  const deploy = require('./deploy.js')
+  if (picked.troops > 0) {
+    deploy.deployFromGarrison(game, player, picked.troops)
+  }
+  if (picked.ships > 0) {
+    deploy.deployDreadnoughtsFromGarrison(game, player, picked.ships)
+  }
+  return picked
 }
 
 /**
@@ -241,16 +252,6 @@ function listGarrisonChoices(game, player, limit) {
   options.maxCost = limit
   options.help = `Up to ${limit} units.`
   return options
-}
-
-function deploySelected(game, player, troops, ships) {
-  const deploy = require('./deploy.js')
-  if (troops > 0) {
-    deploy.deployFromGarrison(game, player, troops)
-  }
-  if (ships > 0) {
-    deploy.deployDreadnoughtsFromGarrison(game, player, ships)
-  }
 }
 
 function parseDeployChoice(choice) {
@@ -399,7 +400,6 @@ module.exports = {
   listAgentDeployOptions,
   listGarrisonChoices,
   chooseDeployment,
-  deploySelected,
   parseDeployChoice,
   settleConflictDreadnoughts,
   recallParkedDreadnoughts,

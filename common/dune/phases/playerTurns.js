@@ -951,37 +951,32 @@ function deployUnits(game, player, opts = {}) {
   }
 
   const picked = dreadnoughts.chooseDeployment(game, player, optionsNow, {
-    title: 'Deploy troops to the Conflict',
     window: 'turn',
     continueWhenEmpty: true,
   })
-  if (picked && (picked.troops > 0 || picked.ships > 0)) {
-    const troopCount = picked.troops
-    dreadnoughts.deploySelected(game, player, picked.troops, picked.ships)
 
-    // Desert Ambush: force enemy retreat per troop deployed
-    if (game.state.turnTracking?.forceRetreatOnDeploy) {
-      for (let i = 0; i < troopCount; i++) {
-        const opponents = game.players.all().filter(p =>
-          p.name !== player.name && (game.state.conflict.deployedTroops[p.name] || 0) > 0
-        )
-        if (opponents.length > 0) {
-          const targetChoices = [
-            game.actions.option({ id: 'pass', title: 'Pass' }),
-            ...opponents.map(p => game.actions.playerOption(p)),
-          ]
-          const [targetChoice] = game.actions.choose(player, targetChoices, {
-            title: 'Force an enemy troop to retreat?',
+  // Desert Ambush: force enemy retreat per troop deployed
+  if (picked && picked.troops > 0 && game.state.turnTracking?.forceRetreatOnDeploy) {
+    for (let i = 0; i < picked.troops; i++) {
+      const opponents = game.players.all().filter(p =>
+        p.name !== player.name && (game.state.conflict.deployedTroops[p.name] || 0) > 0
+      )
+      if (opponents.length > 0) {
+        const targetChoices = [
+          game.actions.option({ id: 'pass', title: 'Pass' }),
+          ...opponents.map(p => game.actions.playerOption(p)),
+        ]
+        const [targetChoice] = game.actions.choose(player, targetChoices, {
+          title: 'Force an enemy troop to retreat?',
+        })
+        const targetId = typeof targetChoice === 'object' ? targetChoice.id : targetChoice
+        if (targetId !== 'pass' && targetChoice !== 'Pass') {
+          const target = game.players.byName(targetId)
+          deploy.retreatTroops(game, target, 1, { silent: true })
+          game.log.add({
+            template: '{player} forces {target} to retreat 1 troop',
+            args: { player, target },
           })
-          const targetId = typeof targetChoice === 'object' ? targetChoice.id : targetChoice
-          if (targetId !== 'pass' && targetChoice !== 'Pass') {
-            const target = game.players.byName(targetId)
-            deploy.retreatTroops(game, target, 1, { silent: true })
-            game.log.add({
-              template: '{player} forces {target} to retreat 1 troop',
-              args: { player, target },
-            })
-          }
         }
       }
     }

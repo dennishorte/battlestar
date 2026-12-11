@@ -31,12 +31,9 @@ module.exports = {
     if (usable.length === 0) {
       return
     }
-    const picked = dreadnoughts.chooseDeployment(game, player, options, {
+    dreadnoughts.chooseDeployment(game, player, options, {
       title: 'Deploy to Conflict?',
     })
-    if (picked && (picked.troops > 0 || picked.ships > 0)) {
-      dreadnoughts.deploySelected(game, player, picked.troops, picked.ships)
-    }
   },
 
 }

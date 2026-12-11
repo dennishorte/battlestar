@@ -45,12 +45,7 @@ module.exports = {
       breakShieldWall(game, player)
     }
     else if (isDeploy) {
-      const picked = dreadnoughts.chooseDeployment(game, player, garrisonChoices, {
-        title: 'Deploy troops to the Conflict',
-      })
-      if (picked && (picked.troops > 0 || picked.ships > 0)) {
-        dreadnoughts.deploySelected(game, player, picked.troops, picked.ships)
-      }
+      dreadnoughts.chooseDeployment(game, player, garrisonChoices)
     }
   },
 
