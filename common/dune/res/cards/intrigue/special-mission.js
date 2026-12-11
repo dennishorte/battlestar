@@ -1,6 +1,7 @@
 'use strict'
 
 const spies = require('../../../systems/spies.js')
+const { breakShieldWall } = require('../../../systems/shieldWall.js')
 module.exports = {
   id: "special-mission",
   name: "Special Mission",
@@ -38,10 +39,10 @@ module.exports = {
     }
     else if (isRecall) {
       spies.recallSpy(game, player)
-      game.state.shieldWall = false
+      breakShieldWall(game, player)
       player.incrementCounter('spice', 2, { silent: true })
       game.log.add({
-        template: '{player}: Blows Shield Wall, +{amount} {resource}',
+        template: '{player} gains {amount} {resource}',
         args: { player, amount: 2, resource: 'spice' },
       })
     }

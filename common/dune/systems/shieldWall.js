@@ -60,6 +60,23 @@ function summonsSandwormWhileProtected(effects) {
 }
 
 /**
+ * Take the Shield Wall token off the board. A second call does nothing:
+ * the token is already gone, and the log does not repeat.
+ * Returns true when the wall was standing and is now down.
+ */
+function breakShieldWall(game, player) {
+  if (!game.state.shieldWall) {
+    return false
+  }
+  game.state.shieldWall = false
+  game.log.add({
+    template: '{player} breaks the Shield Wall!',
+    args: { player },
+  })
+  return true
+}
+
+/**
  * Whether a declarative choice option may be offered. Cost, Maker Hook, and
  * the Shield Wall sandworm ban all live here so cards and board spaces share
  * one filter.
@@ -84,5 +101,6 @@ function choiceOptionPlayable(game, player, option) {
 module.exports = {
   isConflictProtected,
   summonsSandwormWhileProtected,
+  breakShieldWall,
   choiceOptionPlayable,
 }

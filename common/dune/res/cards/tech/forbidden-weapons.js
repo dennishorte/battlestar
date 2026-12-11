@@ -1,5 +1,7 @@
 'use strict'
 
+const { breakShieldWall } = require('../../../systems/shieldWall.js')
+
 module.exports = {
   id: 'forbidden-weapons',
   name: 'Forbidden Weapons',
@@ -17,10 +19,7 @@ module.exports = {
   vpsAvailable: 0,
 
   onAcquire(game, player, card, { resolveEffect }) {
-    if (game.state.shieldWall) {
-      game.state.shieldWall = false
-      game.log.add({ template: '{player} destroys the Shield Wall', args: { player } })
-    }
+    breakShieldWall(game, player)
     resolveEffect(game, player, { type: 'troop', amount: 1 }, null, card.name)
   },
 }

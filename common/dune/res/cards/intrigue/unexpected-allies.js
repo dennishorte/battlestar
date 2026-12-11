@@ -1,6 +1,7 @@
 'use strict'
 
 const deploy = require('../../../systems/deploy.js')
+const { breakShieldWall } = require('../../../systems/shieldWall.js')
 
 module.exports = {
   id: "unexpected-allies",
@@ -32,9 +33,9 @@ module.exports = {
       const chId = typeof choice === 'object' ? choice.id : choice
       if (chId !== 'pass' && choice !== 'Pass') {
         player.decrementCounter('water', 2)
-        game.state.shieldWall = false
+        breakShieldWall(game, player)
         deploy.deploySandworms(game, player, 1)
-        game.log.add({ template: '{player}: Blows Shield Wall, deploys Sandworm', args: { player } })
+        game.log.add({ template: '{player} deploys a Sandworm', args: { player } })
       }
     }
   },

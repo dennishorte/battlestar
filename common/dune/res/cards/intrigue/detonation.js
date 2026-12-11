@@ -1,6 +1,7 @@
 'use strict'
 
 const dreadnoughts = require('../../../systems/dreadnoughts.js')
+const { breakShieldWall } = require('../../../systems/shieldWall.js')
 
 const DEPLOY_LIMIT = 4
 
@@ -41,8 +42,7 @@ module.exports = {
     const isShield = chId === 'shield' || (typeof choice === 'string' && choice.includes('Shield Wall'))
     const isDeploy = chId === 'deploy' || (typeof choice === 'string' && choice.includes('Deploy'))
     if (isShield) {
-      game.state.shieldWall = false
-      game.log.add({ template: '{player} destroys the Shield Wall!', args: { player } })
+      breakShieldWall(game, player)
     }
     else if (isDeploy) {
       const picked = dreadnoughts.chooseDeployment(game, player, garrisonChoices, {

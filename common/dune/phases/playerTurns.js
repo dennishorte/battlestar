@@ -5,7 +5,7 @@ const deploy = require('../systems/deploy.js')
 const leaderAbilities = require('../systems/leaderAbilities.js')
 const constants = require('../res/constants.js')
 const { applyNukeRefresh } = require('../systems/imperiumRowRefresh.js')
-const { choiceOptionPlayable } = require('../systems/shieldWall.js')
+const { breakShieldWall, choiceOptionPlayable } = require('../systems/shieldWall.js')
 
 /**
  * Build a structured choice option for a board space. The engine provides
@@ -1502,13 +1502,7 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
       break
 
     case 'break-shield-wall':
-      if (game.state.shieldWall) {
-        game.state.shieldWall = false
-        game.log.add({
-          template: '{player} breaks the Shield Wall!',
-          args: { player },
-        })
-      }
+      breakShieldWall(game, player)
       break
 
     case 'sandworm': {
