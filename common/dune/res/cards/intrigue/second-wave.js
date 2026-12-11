@@ -26,12 +26,10 @@ module.exports = {
   combatEffect(game, player) {
     addStrength(game, player, 'intrigue', 'Second Wave', 2 * constants.SWORD_STRENGTH)
     const dreadnoughts = require('../../../systems/dreadnoughts.js')
-    const options = dreadnoughts.listGarrisonChoices(game, player, 2)
-    const usable = options.filter(option => option.troops > 0 || option.ships > 0)
-    if (usable.length === 0) {
+    if (!dreadnoughts.canDeploy(game, player)) {
       return
     }
-    dreadnoughts.chooseDeployment(game, player, options, {
+    dreadnoughts.chooseDeployment(game, player, () => dreadnoughts.listGarrisonChoices(game, player, 2), {
       title: 'Deploy to Conflict?',
     })
   },

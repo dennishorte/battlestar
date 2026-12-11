@@ -26,26 +26,24 @@ module.exports = {
   plotText: "Blow the Shield Wall OR Deploy up to 4 Troops from your garrison to the Conflict",
 
   plotEffect(game, player) {
-    const garrisonChoices = () => dreadnoughts.listGarrisonChoices(game, player, DEPLOY_LIMIT)
-    const canDeploy = garrisonChoices().some(option => option.troops > 0 || option.ships > 0)
-
     const choices = []
     if (game.state.shieldWall) {
       choices.push(game.actions.option({ id: 'shield', title: 'Blow the Shield Wall' }))
     }
-    if (canDeploy) {
+    if (dreadnoughts.canDeploy(game, player)) {
       choices.push(game.actions.option({ id: 'deploy', title: 'Deploy up to 4 Troops to Conflict' }))
     }
     choices.push(game.actions.option({ id: 'pass', title: 'Pass' }))
     const [choice] = game.actions.choose(player, choices, { title: 'Detonation' })
-    const chId = choice.id
-    const isShield = chId === 'shield'
-    const isDeploy = chId === 'deploy'
-    if (isShield) {
+    if (choice.id === 'shield') {
       breakShieldWall(game, player)
     }
-    else if (isDeploy) {
-      dreadnoughts.chooseDeployment(game, player, garrisonChoices)
+    else if (choice.id === 'deploy') {
+      dreadnoughts.chooseDeployment(
+        game,
+        player,
+        () => dreadnoughts.listGarrisonChoices(game, player, DEPLOY_LIMIT),
+      )
     }
   },
 

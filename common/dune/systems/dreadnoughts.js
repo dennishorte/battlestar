@@ -230,6 +230,14 @@ function listAgentDeployOptions(game, player, opts = {}) {
   return options
 }
 
+/** True when the garrison holds a troop or a dreadnought. */
+function canDeploy(game, player) {
+  if (player.troopsInGarrison > 0) {
+    return true
+  }
+  return useShips(game) && player.dreadnoughtsInGarrison > 0
+}
+
 /** Up to `limit` units from the garrison, troops and dreadnoughts together. */
 function listGarrisonChoices(game, player, limit) {
   const troops = player.troopsInGarrison
@@ -394,6 +402,7 @@ function recallParkedDreadnoughts(game) {
 
 module.exports = {
   listAgentDeployOptions,
+  canDeploy,
   listGarrisonChoices,
   chooseDeployment,
   parseDeployChoice,
