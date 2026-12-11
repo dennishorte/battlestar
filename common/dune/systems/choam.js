@@ -187,11 +187,7 @@ function takeContract(game, player) {
     title: 'Choose a Contract to take',
   })
 
-  const choiceId = typeof choice === 'object' ? choice.id : null
-  const choiceTitle = typeof choice === 'object' ? choice.title : choice
-  const card = choiceId
-    ? availableContracts.find(c => c.id === choiceId)
-    : availableContracts.find(c => `${c.name} (${c.definition.reward})` === choiceTitle)
+  const card = availableContracts.find(c => c.id === choice.id)
   card.moveTo(playerContracts)
 
   game.log.add({

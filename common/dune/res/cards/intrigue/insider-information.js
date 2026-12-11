@@ -32,9 +32,9 @@ module.exports = {
     choices.push(game.actions.option({ id: 'ignore', title: 'Ignore Influence requirements this turn' }))
     choices.push(game.actions.option({ id: 'pass', title: 'Pass' }))
     const [choice] = game.actions.choose(player, choices, { title: 'Insider Information' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isRecall = chId === 'recall' || (typeof choice === 'string' && choice.includes('Recall'))
-    const isIgnore = chId === 'ignore' || (typeof choice === 'string' && choice.includes('Ignore'))
+    const chId = choice.id
+    const isRecall = chId === 'recall'
+    const isIgnore = chId === 'ignore'
     if (isRecall) {
       spies.recallSpy(game, player)
       resolveEffect(game, player, { type: 'trash-card' }, null, card.name)

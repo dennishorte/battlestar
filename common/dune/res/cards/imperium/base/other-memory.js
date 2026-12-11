@@ -48,8 +48,8 @@ module.exports = {
     const [choice] = game.actions.choose(player, choices, {
       title: 'Other Memory: Choose draw source',
     })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isDeck = chId === 'deck' || (typeof choice === 'string' && choice.includes('deck'))
+    const chId = choice.id
+    const isDeck = chId === 'deck'
     if (isDeck) {
       deckEngine.drawCards(game, player, 1)
     }

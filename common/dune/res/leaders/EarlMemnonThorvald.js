@@ -17,7 +17,7 @@ module.exports = {
     const [factionChoice] = game.actions.choose(player, factionChoices, {
       title: 'Connections: Choose faction for +1 Influence',
     })
-    const faction = typeof factionChoice === 'object' ? factionChoice.id : factionChoice
+    const faction = factionChoice.id
     factions.gainInfluence(game, player, faction)
     game.log.add({
       template: '{player}: Connections — +1 Influence with {faction}',

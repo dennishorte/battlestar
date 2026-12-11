@@ -53,8 +53,8 @@ module.exports = {
     const [choice] = game.actions.choose(player, choices, {
       title: 'Emperor of the Known Universe',
     })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isGain = chId === 'gain' || (typeof choice === 'string' && choice.startsWith('+1 Solari'))
+    const chId = choice.id
+    const isGain = chId === 'gain'
     if (isGain) {
       player.incrementCounter('solari', 1, { silent: true })
       const recruited = deploy.recruitTroops(game, player, 1, { silent: true })
@@ -71,7 +71,7 @@ module.exports = {
       const [factionChoice] = game.actions.choose(player, factionChoices, {
         title: 'Emperor: Choose faction for +1 Influence',
       })
-      const faction = typeof factionChoice === 'object' ? factionChoice.id : factionChoice
+      const faction = factionChoice.id
       factions.gainInfluence(game, player, faction)
       game.log.add({
         template: '{player}: Emperor — pays {amount} {resource}, +1 Influence with {faction} (units cannot deploy this turn)',

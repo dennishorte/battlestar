@@ -41,7 +41,7 @@ module.exports = {
     const [fChoice] = game.actions.choose(player, fc, {
       title: 'Choose faction for +1 Influence',
     })
-    const faction = typeof fChoice === 'object' ? fChoice.id : fChoice
+    const faction = fChoice.id
     factions.gainInfluence(game, player, faction)
     deckEngine.trashCard(game, card)
   },

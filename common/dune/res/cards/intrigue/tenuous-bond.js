@@ -39,11 +39,9 @@ module.exports = {
         ...trashable.map(c => game.actions.cardOption(c, 'imperium-card')),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Trash from discard for +4 Swords?' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
-        const card = typeof choice === 'object'
-          ? trashable.find(c => c.id === choice.id)
-          : trashable.find(c => c.name === choice)
+      const chId = choice.id
+      if (chId !== 'pass') {
+        const card = trashable.find(c => c.id === choice.id)
         if (card) {
           deckEngine.trashCard(game, card)
           addStrength(game, player, 'card', 'Tenuous Bond', 4 * constants.SWORD_STRENGTH)

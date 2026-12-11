@@ -46,18 +46,16 @@ module.exports = {
           ...handCards.map(c => game.actions.cardOption(c, 'imperium-card')),
         ]
         const [choice] = game.actions.choose(player, choices, { title: 'Discard a card?' })
-        const chId = typeof choice === 'object' ? choice.id : choice
-        if (chId !== 'pass' && choice !== 'Pass') {
-          const card = typeof choice === 'object'
-            ? handCards.find(c => c.id === choice.id)
-            : handCards.find(c => c.name === choice)
+        const chId = choice.id
+        if (chId !== 'pass') {
+          const card = handCards.find(c => c.id === choice.id)
           if (card) {
             deckEngine.discardCard(game, player, card)
             const factionChoices = ['emperor', 'guild', 'fremen'].map(f =>
               game.actions.option({ id: f, title: f, kind: 'faction' })
             )
             const [fChoice] = game.actions.choose(player, factionChoices, { title: '+1 Influence with:' })
-            const faction = typeof fChoice === 'object' ? fChoice.id : fChoice
+            const faction = fChoice.id
             factions.gainInfluence(game, player, faction)
           }
         }

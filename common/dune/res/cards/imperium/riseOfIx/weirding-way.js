@@ -39,7 +39,7 @@ module.exports = {
       game.actions.option({ id: 'extra', title: 'Take another turn' }),
     ]
     const [choice] = game.actions.choose(player, choices, { title: 'Weirding Way' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
+    const choiceId = choice.id
     if (choiceId === 'extra' && game.state.turnTracking) {
       game.state.turnTracking.extraTurn = true
     }

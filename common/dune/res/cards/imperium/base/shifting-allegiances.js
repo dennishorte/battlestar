@@ -49,11 +49,9 @@ module.exports = {
           })),
         ]
         const [choice] = game.actions.choose(player, choices, { title: 'Shifting Allegiances' })
-        const chId = typeof choice === 'object' ? choice.id : choice
-        if (chId !== 'pass' && choice !== 'Pass') {
-          const loseFaction = chId.startsWith('lose-')
-            ? chId.slice('lose-'.length)
-            : loseFactions.find(f => (typeof choice === 'string' ? choice : choice.title).includes(f))
+        const chId = choice.id
+        if (chId !== 'pass') {
+          const loseFaction = chId.slice('lose-'.length)
           factions.loseInfluence(game, player, loseFaction, 1)
           player.decrementCounter('spice', 2)
           factions.gainInfluenceWithChoice(game, player, 2, 'Gain 2 Influence')

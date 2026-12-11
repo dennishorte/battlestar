@@ -28,8 +28,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Pay 5 Spice: +1 VP' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Strategic Stockpiling: Spice' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         player.decrementCounter('spice', 5, { silent: true })
         player.incrementCounter('vp', 1, { silent: true, source: 'Strategic Stockpiling' })
         game.log.add({
@@ -46,8 +46,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Pay 3 Water: +1 VP' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Strategic Stockpiling: Water' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         player.decrementCounter('water', 3, { silent: true })
         player.incrementCounter('vp', 1, { silent: true, source: 'Strategic Stockpiling' })
         game.log.add({

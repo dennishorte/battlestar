@@ -44,10 +44,7 @@ module.exports = {
     const [choice] = game.actions.choose(player, hand.map(card => (
       game.actions.cardOption(card, 'imperium-card')
     )), { title: 'One Step Ahead: set aside a card' })
-    const choiceId = typeof choice === 'object' ? choice.id : null
-    const choiceTitle = typeof choice === 'object' ? choice.title : choice
-    const card = (choiceId && hand.find(candidate => candidate.id === choiceId))
-      || hand.find(candidate => candidate.name === choiceTitle)
+    const card = hand.find(candidate => candidate.id === choice.id)
     if (!card) {
       return
     }
@@ -131,7 +128,7 @@ module.exports = {
       game.actions.option({ id: 'pass', title: 'Do not pay' }),
       game.actions.option({ id: 'pay', title: 'Pay 1 Solari' }),
     ], { title: 'Guild Contacts' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
+    const choiceId = choice.id
     if (choiceId !== 'pay') {
       return
     }

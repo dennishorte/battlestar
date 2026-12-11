@@ -91,8 +91,8 @@ function acquireTech(game, player, opts = {}) {
     })),
   ]
   const [choice] = game.actions.choose(player, choices, { title: 'Acquire Tech' })
-  const choiceId = typeof choice === 'object' ? choice.id : choice
-  if (choiceId === 'pass' || choice === 'Pass') {
+  const choiceId = choice.id
+  if (choiceId === 'pass') {
     return null
   }
   const index = Number(String(choiceId).replace('tech-', ''))
@@ -271,8 +271,8 @@ function offerDisposal(game, player, persuasion) {
     })),
   ], { title: 'Disposal Facility: trash a card in play?' })
 
-  const choiceId = typeof choice === 'object' ? choice.id : choice
-  if (!choiceId || choiceId === 'pass' || choice === 'Pass') {
+  const choiceId = choice.id
+  if (!choiceId || choiceId === 'pass') {
     return
   }
   const card = cards.find(entry => entry.id === choiceId) || cards.find(entry => entry.name === choice)
@@ -292,7 +292,7 @@ function discardOneFromHand(game, player, title) {
     defId: card.defId,
     kind: 'imperium-card',
   })), { title })
-  const choiceId = typeof choice === 'object' ? choice.id : choice
+  const choiceId = choice.id
   const card = hand.find(entry => entry.id === choiceId) || hand.find(entry => entry.name === choice)
   if (!card) {
     return null
@@ -317,8 +317,8 @@ function useSonicSnoopers(game, player, tile) {
       game.actions.option({ id: 'done', title: 'Done' }),
       ...cards.map(card => game.actions.cardOption(card, 'intrigue-card')),
     ], { title: 'Put an Intrigue card on the bottom of the deck?' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (!choiceId || choiceId === 'done' || choice === 'Done') {
+    const choiceId = choice.id
+    if (!choiceId || choiceId === 'done') {
       break
     }
     const card = cards.find(entry => entry.id === choiceId) || cards.find(entry => entry.name === choice)
@@ -458,8 +458,8 @@ function offerTurnAbilities(game, player) {
       game.actions.option({ id: 'pass', title: 'Pass' }),
       ...options.map(option => game.actions.option({ id: option.id, title: option.title })),
     ], { title: 'Use a Tech tile?' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (!choiceId || choiceId === 'pass' || choice === 'Pass') {
+    const choiceId = choice.id
+    if (!choiceId || choiceId === 'pass') {
       return
     }
     const option = options.find(entry => entry.id === choiceId)
@@ -546,9 +546,9 @@ function chooseAcquireDestination(game, player, toTopOfDeck, toHand) {
     game.actions.option({ id: 'top', title: 'Top of deck' }),
     game.actions.option({ id: 'discard', title: 'Discard pile' }),
   ], { title: 'Spaceport: where does this card go?' })
-  const choiceId = typeof choice === 'object' ? choice.id : choice
+  const choiceId = choice.id
   return {
-    toTopOfDeck: choiceId === 'top' || choice === 'Top of deck',
+    toTopOfDeck: choiceId === 'top',
     toHand: false,
   }
 }

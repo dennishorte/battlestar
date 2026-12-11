@@ -33,8 +33,8 @@ module.exports = {
           ...opponents.map(p => game.actions.playerOption(p)),
         ]
         const [choice] = game.actions.choose(player, choices, { title: 'Pay 1 Solari — which opponent loses a troop?' })
-        const chId = typeof choice === 'object' ? choice.id : choice
-        if (chId !== 'pass' && choice !== 'Pass') {
+        const chId = choice.id
+        if (chId !== 'pass') {
           const target = game.players.byName(chId)
           player.decrementCounter('solari', 1)
           deploy.loseTroops(game, target, 1, { from: 'conflict', silent: true })

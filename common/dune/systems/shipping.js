@@ -33,8 +33,8 @@ function moveOnce(game, player) {
   }
 
   const [choice] = game.actions.choose(player, choices, { title: 'Move your Freighter' })
-  const choiceId = typeof choice === 'object' ? choice.id : choice
-  if (choiceId === 'advance' || choice === 'Advance') {
+  const choiceId = choice.id
+  if (choiceId === 'advance') {
     const next = position + 1
     player.setCounter('freighterPosition', next, { silent: true })
     game.log.add({
@@ -83,7 +83,7 @@ function chooseSpace(game, player, pending) {
     id: `space-${space}`,
     title: SPACE_NAMES[space],
   })), { title: 'Take a Shipping reward' })
-  const choiceId = typeof choice === 'object' ? choice.id : choice
+  const choiceId = choice.id
   const fromId = String(choiceId).match(/^space-(\d)$/)
   if (fromId) {
     return Number(fromId[1])
@@ -108,8 +108,8 @@ function payBottom(game, player) {
     game.actions.option({ id: 'dividends', title: 'Dividends' }),
     game.actions.option({ id: 'spice', title: '2 Spice' }),
   ], { title: 'Bottom of the Shipping track' })
-  const choiceId = typeof choice === 'object' ? choice.id : choice
-  if (choiceId === 'spice' || choice === '2 Spice') {
+  const choiceId = choice.id
+  if (choiceId === 'spice') {
     player.incrementCounter('spice', 2, { silent: true })
     if (game.state.turnTracking) {
       game.state.turnTracking.spiceGained += 2
@@ -145,7 +145,7 @@ function payMiddle(game, player) {
     title: faction,
     kind: 'faction',
   })), { title: 'Shipping: +1 Influence' })
-  const faction = typeof choice === 'object' ? choice.id : choice
+  const faction = choice.id
   require('./factions.js').gainInfluence(game, player, faction, 1)
 }
 
@@ -175,7 +175,7 @@ function offerShippingDeploy(game, player, recruited) {
     title: 'Deploy shipping troops to the Conflict',
     window: 'turn',
   })
-  const choiceId = typeof choice === 'object' ? choice.id : choice
+  const choiceId = choice.id
   const fromId = String(choiceId).match(/^deploy-(\d+)$/)
   const count = fromId
     ? Number(fromId[1])

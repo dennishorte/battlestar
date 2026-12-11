@@ -210,38 +210,22 @@ function factionOption(game, faction) {
   return game.actions.option({ id: faction, title: faction, kind: 'faction' })
 }
 
-function choiceKey(choice) {
-  if (choice == null) {
-    return ''
-  }
-  if (typeof choice === 'string') {
-    return choice
-  }
-  return choice.id || choice.title || ''
-}
-
 function isPassChoice(choice) {
-  const key = choiceKey(choice)
-  const title = typeof choice === 'object' ? choice.title : choice
-  return key === 'pass' || title === 'Pass'
+  return choice.id === 'pass'
 }
 
 /**
- * Resolve a faction id from a choose() response. Accepts structured
- * `{id, title}` options, bare ids, display names, and legacy `lose-<faction>`
- * ids from older prompts.
+ * Resolve a faction id from a choose() response. Some prompts use the faction
+ * id directly. Others prefix it with `lose-`.
  */
 function factionIdFromChoice(choice) {
-  const raw = choiceKey(choice)
-  if (typeof raw !== 'string' || raw === '') {
+  const raw = choice.id
+  if (typeof raw !== 'string' || raw === '' || raw === 'pass') {
     return null
   }
   const stripped = raw.startsWith('lose-') ? raw.slice('lose-'.length) : raw
   const normalized = constants.normalizeFactionId(stripped)
-  if (constants.FACTIONS.includes(normalized)) {
-    return normalized
-  }
-  return constants.FACTIONS.find(f => stripped.toLowerCase().includes(f)) || null
+  return constants.FACTIONS.includes(normalized) ? normalized : null
 }
 
 /**

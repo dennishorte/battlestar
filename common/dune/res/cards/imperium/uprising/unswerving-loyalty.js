@@ -46,9 +46,9 @@ module.exports = {
       }
       if (choices.length > 1) {
         const [choice] = game.actions.choose(player, choices, { title: 'Fremen Bond' })
-        const chId = typeof choice === 'object' ? choice.id : choice
-        const isDeploy = chId === 'deploy' || (typeof choice === 'string' && choice.includes('Deploy'))
-        const isRetreat = chId === 'retreat' || (typeof choice === 'string' && choice.includes('Retreat'))
+        const chId = choice.id
+        const isDeploy = chId === 'deploy'
+        const isRetreat = chId === 'retreat'
         if (isDeploy) {
           deploy.deployFromGarrison(game, player, 1)
         }

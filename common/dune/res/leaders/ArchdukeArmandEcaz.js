@@ -45,11 +45,9 @@ module.exports = {
     const [choice] = game.actions.choose(player, choices, {
       title: 'Coordination: Trash a card in play?',
     })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (choiceId !== 'pass' && choice !== 'Pass') {
-      const card = typeof choice === 'object'
-        ? inPlay.find(c => c.id === choice.id)
-        : inPlay.find(c => c.name === choice)
+    const choiceId = choice.id
+    if (choiceId !== 'pass') {
+      const card = inPlay.find(c => c.id === choice.id)
       if (card) {
         deckEngine.trashCard(game, card, player)
         game.log.add({
@@ -76,8 +74,8 @@ module.exports = {
       game.actions.option({ id: 'pass', title: 'Pass' }),
       ...cards.map(card => game.actions.cardOption(card, 'imperium-card')),
     ], { title: 'Conscript: acquire a card costing 3 or less' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (!choiceId || choiceId === 'pass' || choice === 'Pass') {
+    const choiceId = choice.id
+    if (!choiceId || choiceId === 'pass') {
       return
     }
     const card = cards.find(candidate => candidate.id === choiceId)

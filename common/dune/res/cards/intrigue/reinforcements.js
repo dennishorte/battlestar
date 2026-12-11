@@ -29,8 +29,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Pay 3 Solari for +3 Troops' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Reinforcements' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         player.decrementCounter('solari', 3)
         const recruit = deploy.recruitTroops(game, player, 3)
         if (recruit > 0 && game.state.turnTracking?.isRevealTurn) {
@@ -40,10 +40,7 @@ module.exports = {
             deployChoices.push(game.actions.option({ id: `deploy-${i}`, title: `Deploy ${i} troop(s) to the Conflict` }))
           }
           const [dc] = game.actions.choose(player, deployChoices, { title: 'Deploy troops to the Conflict?' })
-          const dcId = typeof dc === 'object' ? dc.id : null
-          const count = dcId
-            ? parseInt(dcId.replace('deploy-', ''))
-            : parseInt(String(dc).match(/\d+/)[0])
+          const count = parseInt(dc.id.replace('deploy-', ''), 10)
           if (count > 0) {
             deploy.deployFromGarrison(game, player, count)
           }

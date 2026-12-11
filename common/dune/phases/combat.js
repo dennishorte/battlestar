@@ -83,8 +83,8 @@ function combatIntrigueRound(game, combatants) {
         noAutoRespond: (game.settings.version || 1) >= 2,
       })
 
-      const choiceId = typeof choice === 'object' ? choice.id : choice
-      if (choiceId === 'pass' || choice === 'Pass') {
+      const choiceId = choice.id
+      if (choiceId === 'pass') {
         game.log.add({
           template: '{player} chooses not to play an intrigue card',
           args: { player },
@@ -94,9 +94,7 @@ function combatIntrigueRound(game, combatants) {
       }
       else {
         // Play the combat intrigue card
-        const card = typeof choice === 'object'
-          ? combatCards.find(c => c.id === choice.id)
-          : combatCards.find(c => c.name === choice)
+        const card = combatCards.find(c => c.id === choice.id)
         if (card) {
           const discardZone = game.zones.byId('common.intrigueDiscard')
           card.moveTo(discardZone)
@@ -517,7 +515,7 @@ function awardReward(game, player, rewardText, rank) {
                 ? `Choose faction for Influence (round ${r + 1}, pick ${i + 1} of 2)`
                 : `Choose faction for Influence (${i + 1} of 2)`,
             })
-            const faction = typeof factionChoice === 'object' ? factionChoice.id : factionChoice
+            const faction = factionChoice.id
             chosen.push(faction)
             factions.gainInfluence(game, player, faction)
           }
@@ -543,8 +541,8 @@ function awardReward(game, player, rewardText, rank) {
           const [choice] = game.actions.choose(player, choices, {
             title: `Return ${effect.spyCount} Spies for +${effect.vpAmount} VP?`,
           })
-          const chId = typeof choice === 'object' ? choice.id : choice
-          if (chId !== 'pass' && choice !== 'Pass') {
+          const chId = choice.id
+          if (chId !== 'pass') {
             for (let i = 0; i < effect.spyCount; i++) {
               spies.recallSpy(game, player)
             }
@@ -660,21 +658,21 @@ function resolveWinnerBonuses(game, winner) {
       choices.push(game.actions.option({ id: 'pay2', title: 'Pay 2 Spice for +2 Influence' }))
     }
     const [choice] = game.actions.choose(winner, choices, { title: 'Demand Respect' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isPay2 = chId === 'pay2' || (typeof choice === 'string' && choice.includes('+2'))
+    const chId = choice.id
+    const isPay2 = chId === 'pay2'
     if (isPay2) {
       winner.decrementCounter('spice', 2)
       for (let i = 0; i < 2; i++) {
         const factionChoices = constants.FACTIONS.map(f => game.actions.option({ id: f, title: f, kind: 'faction' }))
         const [fChoice] = game.actions.choose(winner, factionChoices, { title: `+1 Influence (${i + 1}/2)` })
-        const f = typeof fChoice === 'object' ? fChoice.id : fChoice
+        const f = fChoice.id
         factionsMod.gainInfluence(game, winner, f)
       }
     }
     else {
       const factionChoices = constants.FACTIONS.map(f => game.actions.option({ id: f, title: f, kind: 'faction' }))
       const [fChoice] = game.actions.choose(winner, factionChoices, { title: '+1 Influence' })
-      const f = typeof fChoice === 'object' ? fChoice.id : fChoice
+      const f = fChoice.id
       factionsMod.gainInfluence(game, winner, f)
     }
   }
@@ -703,7 +701,7 @@ function resolveWinnerBonuses(game, winner) {
     for (let i = 0; i < bonusAmt; i++) {
       const factionChoices = constants.FACTIONS.map(f => game.actions.option({ id: f, title: f, kind: 'faction' }))
       const [fChoice] = game.actions.choose(winner, factionChoices, { title: 'Bonus +1 Influence (Pivotal Gambit)' })
-      const f = typeof fChoice === 'object' ? fChoice.id : fChoice
+      const f = fChoice.id
       factionsMod.gainInfluence(game, winner, f)
     }
   }

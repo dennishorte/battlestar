@@ -30,8 +30,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Pay 2 Spice for +3 Troops' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Depart for Arrakis' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         player.decrementCounter('spice', 2)
         deploy.recruitTroops(game, player, 3)
         if (player.getInfluence('guild') >= 3) {

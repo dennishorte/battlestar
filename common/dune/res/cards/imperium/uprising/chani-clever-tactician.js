@@ -47,8 +47,8 @@ module.exports = {
         game.actions.option({ id: 'retreat', title: 'Retreat 2 troops for +4 Swords' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Chani' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         retreatTroops(game, player, 2)
         addStrength(game, player, 'card', 'Chani, Clever Tactician', 4 * constants.SWORD_STRENGTH)
       }

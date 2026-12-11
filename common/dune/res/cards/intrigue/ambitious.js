@@ -31,12 +31,12 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Lose 3 troops for +1 Influence' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Ambitious' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         deploy.loseTroops(game, player, 3, { from: 'garrison' })
         const fc = constants.FACTIONS.map(f => game.actions.option({ id: f, title: f, kind: 'faction' }))
         const [fChoice] = game.actions.choose(player, fc, { title: '+1 Influence with:' })
-        const faction = typeof fChoice === 'object' ? fChoice.id : fChoice
+        const faction = fChoice.id
         factions.gainInfluence(game, player, faction)
       }
     }

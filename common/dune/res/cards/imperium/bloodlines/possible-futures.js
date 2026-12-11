@@ -45,7 +45,7 @@ module.exports = {
       const [fChoice] = game.actions.choose(player, fc, {
         title: 'Choose faction for +1 Influence',
       })
-      return typeof fChoice === 'object' ? fChoice.id : fChoice
+      return fChoice.id
     }
     if (constants.hasOtherFactionAffiliatedCardInPlay(game, player, card, 'bene-gesserit')) {
       // Get both
@@ -59,8 +59,8 @@ module.exports = {
         game.actions.option({ id: 'troops', title: '+2 Troops' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Choose one' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      const isInfluence = chId === 'influence' || (typeof choice === 'string' && choice.includes('Influence'))
+      const chId = choice.id
+      const isInfluence = chId === 'influence'
       if (isInfluence) {
         const faction = pickFaction()
         factions.gainInfluence(game, player, faction)

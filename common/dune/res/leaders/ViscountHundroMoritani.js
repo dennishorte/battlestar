@@ -10,10 +10,7 @@ function intelligence(game, player) {
   const [choice] = game.actions.choose(player, top.map(card => (
     game.actions.cardOption(card, 'intrigue')
   )), { title: 'Intelligence: keep one Intrigue card' })
-  const choiceId = typeof choice === 'object' ? choice.id : null
-  const choiceTitle = typeof choice === 'object' ? choice.title : choice
-  const kept = (choiceId && top.find(card => card.id === choiceId))
-    || top.find(card => card.name === choiceTitle)
+  const kept = top.find(card => card.id === choice.id)
   if (!kept) {
     return
   }
@@ -54,7 +51,7 @@ module.exports = {
       game.actions.option({ id: 'pass', title: 'Do not pay' }),
       game.actions.option({ id: 'pay', title: 'Pay 1 Spice' }),
     ], { title: 'Couriers' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
+    const choiceId = choice.id
     if (choiceId !== 'pay') {
       return
     }

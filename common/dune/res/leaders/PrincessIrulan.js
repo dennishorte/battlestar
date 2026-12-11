@@ -50,12 +50,12 @@ module.exports = {
     const [choice] = game.actions.choose(player, options, {
       title: "Chronicler's Insight",
     })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (choiceId === 'pass' || choice === 'Pass') {
+    const choiceId = choice.id
+    if (choiceId === 'pass') {
       return
     }
 
-    if (choiceId === 'acquire' || (typeof choice === 'string' && choice.startsWith('Acquire'))) {
+    if (choiceId === 'acquire') {
       const card = game.actions.chooseCard(player, acquirable, {
         title: 'Acquire which card?',
         kind: 'imperium-card',

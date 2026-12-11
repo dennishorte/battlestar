@@ -46,11 +46,9 @@ module.exports = {
           ...cards.map(c => game.actions.cardOption(c, 'intrigue-card')),
         ]
         const [choice] = game.actions.choose(player, choices, { title: 'Trash Intrigue + 2 Spice for +1 VP?' })
-        const chId = typeof choice === 'object' ? choice.id : choice
-        if (chId !== 'pass' && choice !== 'Pass') {
-          const card = typeof choice === 'object'
-            ? cards.find(c => c.id === choice.id)
-            : cards.find(c => c.name === choice)
+        const chId = choice.id
+        if (chId !== 'pass') {
+          const card = cards.find(c => c.id === choice.id)
           if (card) {
             deckEngine.trashCard(game, card)
             player.decrementCounter('spice', 2)

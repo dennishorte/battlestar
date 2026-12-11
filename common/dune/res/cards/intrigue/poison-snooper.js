@@ -31,8 +31,8 @@ module.exports = {
         game.actions.option({ id: 'trash', title: `Trash ${topCard.name}` }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Poison Snooper: Top card' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      const isDraw = chId === 'draw' || (typeof choice === 'string' && choice.includes('Draw'))
+      const chId = choice.id
+      const isDraw = chId === 'draw'
       if (isDraw) {
         const handZone = game.zones.byId(`${player.name}.hand`)
         topCard.moveTo(handZone)

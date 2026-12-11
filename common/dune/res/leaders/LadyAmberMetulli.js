@@ -24,8 +24,8 @@ module.exports = {
     const [choice] = game.actions.choose(player, choices, {
       title: 'Desert Scouts: Retreat a troop?',
     })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    if (chId === 'pass' || choice === 'Pass') {
+    const chId = choice.id
+    if (chId === 'pass') {
       return
     }
     deploy.retreatTroops(game, player, 1)

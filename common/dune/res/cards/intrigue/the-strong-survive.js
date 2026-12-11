@@ -29,8 +29,8 @@ module.exports = {
       choices.push(game.actions.option({ id: 'retreat', title: 'Retreat 1 troop -> Trash a card' }))
     }
     const [choice] = game.actions.choose(player, choices, { title: 'The Strong Survive' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isTroops = chId === 'troops' || (typeof choice === 'string' && choice.includes('+3'))
+    const chId = choice.id
+    const isTroops = chId === 'troops'
     if (isTroops) {
       deploy.recruitTroops(game, player, 3)
     }

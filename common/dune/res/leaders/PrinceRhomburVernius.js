@@ -15,8 +15,8 @@ module.exports = {
       game.actions.option({ id: 'acquire', title: 'Acquire Tech' }),
       game.actions.option({ id: 'negotiator', title: 'Place a Negotiator' }),
     ], { title: 'Ixian Technology' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (choiceId === 'negotiator' || choice === 'Place a Negotiator') {
+    const choiceId = choice.id
+    if (choiceId === 'negotiator') {
       resolveEffect(game, player, { type: 'place-negotiator' })
       return
     }

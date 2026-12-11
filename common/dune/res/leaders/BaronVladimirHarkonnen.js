@@ -31,8 +31,8 @@ module.exports = {
     const [choice] = game.actions.choose(player, choices, {
       title: 'Baron Vladimir: Use Masterstroke? (once per game)',
     })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    if (chId === 'pass' || choice === 'Pass') {
+    const chId = choice.id
+    if (chId === 'pass') {
       return
     }
     game.state.leaderBonusTriggered[key] = true
@@ -43,7 +43,7 @@ module.exports = {
       const [factionChoice] = game.actions.choose(player, factionChoices, {
         title: `Masterstroke: Choose faction ${i + 1} of 2`,
       })
-      const faction = typeof factionChoice === 'object' ? factionChoice.id : factionChoice
+      const faction = factionChoice.id
       factionsModule.gainInfluence(game, player, faction)
     }
     game.log.add({

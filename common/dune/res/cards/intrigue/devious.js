@@ -34,9 +34,9 @@ module.exports = {
     }
     choices.push(game.actions.option({ id: 'pass', title: 'Pass' }))
     const [choice] = game.actions.choose(player, choices, { title: 'Devious' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isTrash = chId === 'trash' || (typeof choice === 'string' && choice.includes('Trash'))
-    const isDeploy = chId === 'deploy' || (typeof choice === 'string' && choice.includes('Deploy'))
+    const chId = choice.id
+    const isTrash = chId === 'trash'
+    const isDeploy = chId === 'deploy'
     if (isTrash) {
       const cards = handZone.cardlist()
       const card = game.actions.chooseCard(player, cards, { title: 'Trash which card?', kind: 'imperium-card' })
@@ -51,10 +51,7 @@ module.exports = {
         deployChoices.push(game.actions.option({ id: `deploy-${i}`, title: `Deploy ${i}` }))
       }
       const [dc] = game.actions.choose(player, deployChoices, { title: 'How many?' })
-      const dcId = typeof dc === 'object' ? dc.id : null
-      const count = dcId
-        ? parseInt(dcId.replace('deploy-', ''))
-        : parseInt(String(dc).match(/\d+/)[0])
+      const count = parseInt(dc.id.replace('deploy-', ''), 10)
       deploy.deployFromGarrison(game, player, count)
     }
   },

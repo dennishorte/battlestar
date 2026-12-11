@@ -57,8 +57,8 @@ module.exports = {
       game.actions.option({ id: 'swords', title: '+2 Swords' }),
     ]
     const [choice] = game.actions.choose(player, choices, { title: 'Undercover Asset' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isSpy = chId === 'spy' || (typeof choice === 'string' && choice.includes('Spy'))
+    const chId = choice.id
+    const isSpy = chId === 'spy'
     if (isSpy) {
       spies.placeSpy(game, player)
     }

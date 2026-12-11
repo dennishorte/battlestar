@@ -115,11 +115,7 @@ function placeSpy(game, player, options = {}) {
     title: 'Choose an observation post for your Spy',
   })
 
-  const choiceId = typeof choice === 'object' ? choice.id : null
-  const choiceTitle = typeof choice === 'object' ? choice.title : choice
-  const post = choiceId
-    ? availablePosts.find(p => `post-${p.id}` === choiceId)
-    : availablePosts[choices.findIndex(c => c.title === choiceTitle)]
+  const post = availablePosts.find(p => `post-${p.id}` === choice.id)
 
   player.decrementCounter('spiesInSupply', 1, { silent: true })
 
@@ -159,11 +155,7 @@ function recallSpy(game, player) {
     title: 'Choose a Spy to recall',
   })
 
-  const choiceId = typeof choice === 'object' ? choice.id : null
-  const choiceTitle = typeof choice === 'object' ? choice.title : choice
-  const post = choiceId
-    ? playerPosts.find(p => `post-${p.id}` === choiceId)
-    : playerPosts.find(p => `Post ${p.id}` === choiceTitle)
+  const post = playerPosts.find(p => `post-${p.id}` === choice.id)
 
   const occupants = game.state.spyPosts[post.id]
   occupants.splice(occupants.indexOf(player.name), 1)
@@ -227,11 +219,7 @@ function recallSpyAt(game, player, spaceId) {
     const [choice] = game.actions.choose(player, choices, {
       title: 'Choose which Spy to recall',
     })
-    const choiceId = typeof choice === 'object' ? choice.id : null
-    const choiceTitle = typeof choice === 'object' ? choice.title : choice
-    post = choiceId
-      ? connectedPosts.find(p => `post-${p.id}` === choiceId)
-      : connectedPosts.find(p => `Post ${p.id}` === choiceTitle)
+    post = connectedPosts.find(p => `post-${p.id}` === choice.id)
   }
 
   const occupants = game.state.spyPosts[post.id]

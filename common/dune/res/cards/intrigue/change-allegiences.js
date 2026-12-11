@@ -29,8 +29,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Pay 3 Spice for +1 Influence' }),
       ]
       const [c2] = game.actions.choose(player, choices2, { title: 'Also pay 3 Spice?' })
-      const c2Id = typeof c2 === 'object' ? c2.id : c2
-      if (c2Id !== 'pass' && c2 !== 'Pass') {
+      const c2Id = c2.id
+      if (c2Id !== 'pass') {
         player.decrementCounter('spice', 3)
         factions.gainInfluenceWithChoice(game, player, 1, 'Gain +1 Influence')
       }

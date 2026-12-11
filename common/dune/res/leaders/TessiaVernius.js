@@ -58,8 +58,8 @@ module.exports = {
         game.actions.option({ id: 'pass', title: 'Do not discard' }),
         ...hand.map(card => game.actions.cardOption(card, 'imperium-card')),
       ], { title: 'Careful Observation: discard a card for 1 Spice' })
-      const choiceId = typeof choice === 'object' ? choice.id : choice
-      if (!choiceId || choiceId === 'pass' || choice === 'Do not discard') {
+      const choiceId = choice.id
+      if (!choiceId || choiceId === 'pass') {
         return
       }
       const card = hand.find(candidate => candidate.id === choiceId)
@@ -102,7 +102,7 @@ module.exports = {
     const [loseChoice] = game.actions.choose(player, canLose.map(faction => (
       game.actions.option({ id: faction, title: faction, kind: 'faction' })
     )), { title: 'Duplicity: lose 1 Influence' })
-    const loseFaction = typeof loseChoice === 'object' ? loseChoice.id : loseChoice
+    const loseFaction = loseChoice.id
     if (!canLose.includes(loseFaction)) {
       return
     }
@@ -111,7 +111,7 @@ module.exports = {
     const [gainChoice] = game.actions.choose(player, canGain.map(faction => (
       game.actions.option({ id: faction, title: faction, kind: 'faction' })
     )), { title: 'Duplicity: gain 1 Influence' })
-    const gainFaction = typeof gainChoice === 'object' ? gainChoice.id : gainChoice
+    const gainFaction = gainChoice.id
     if (!canGain.includes(gainFaction)) {
       return
     }

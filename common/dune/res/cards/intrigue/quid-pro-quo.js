@@ -28,8 +28,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Pay 2 Spice for +1 Influence per faction with agents' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Quid Pro Quo' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         player.decrementCounter('spice', 2)
         // Gain influence with each faction that has at least one of your agents
         const boardSpacesData = require('../../boardSpaces.js')

@@ -44,8 +44,8 @@ module.exports = {
     ], {
       title: 'Final Delivery',
     })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    if (chId === 'pass' || choice === 'Pass') {
+    const chId = choice.id
+    if (chId === 'pass') {
       return
     }
     player.decrementCounter('solari', 7, { silent: true })
@@ -55,7 +55,7 @@ module.exports = {
     const [factionChoice] = game.actions.choose(player, factionChoices, {
       title: 'Final Delivery: Choose faction for +1 Influence',
     })
-    const faction = typeof factionChoice === 'object' ? factionChoice.id : factionChoice
+    const faction = factionChoice.id
     factions.gainInfluence(game, player, faction)
     const recruited = deploy.recruitTroops(game, player, 1, { silent: true })
     player.incrementCounter('spice', 1, { silent: true })

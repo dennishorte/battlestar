@@ -42,8 +42,8 @@ module.exports = {
         game.actions.option({ id: 'trash', title: 'Trash this card to acquire from Imperium Row' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Engineered Miracle' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         deckEngine.trashCard(game, card)
         game.log.add({ template: '{player}: Acquires from Imperium Row (special)', args: { player }, event: 'memo' })
       }

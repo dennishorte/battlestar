@@ -63,8 +63,8 @@ module.exports = {
       ], {
         title: 'Unseen Network: Green bonus',
       })
-      const tradeId = typeof tradeChoice === 'object' ? tradeChoice.id : tradeChoice
-      if (tradeId !== 'pass' && tradeChoice !== 'Pass') {
+      const tradeId = tradeChoice.id
+      if (tradeId !== 'pass') {
         player.decrementCounter('spice', 1, { silent: true })
         player.incrementCounter('solari', 3, { silent: true })
         game.log.add({
@@ -87,8 +87,8 @@ module.exports = {
       ], {
         title: 'Unseen Network: Faction bonus',
       })
-      const tradeId = typeof tradeChoice === 'object' ? tradeChoice.id : tradeChoice
-      if (tradeId !== 'pass' && tradeChoice !== 'Pass') {
+      const tradeId = tradeChoice.id
+      if (tradeId !== 'pass') {
         const deckEngine = require('../../systems/deckEngine.js')
         player.decrementCounter('solari', 2, { silent: true })
         deckEngine.drawIntrigueCard(game, player, 1)

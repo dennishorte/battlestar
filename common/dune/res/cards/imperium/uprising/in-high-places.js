@@ -57,8 +57,8 @@ module.exports = {
       game.actions.option({ id: 'recall', title: 'Recall 2 Spies for +3 Persuasion' }),
     ]
     const [choice] = game.actions.choose(player, choices, { title: 'In High Places' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    if (chId === 'pass' || choice === 'Pass') {
+    const chId = choice.id
+    if (chId === 'pass') {
       return
     }
     spyMod.recallSpy(game, player)

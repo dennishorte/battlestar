@@ -38,9 +38,9 @@ module.exports = {
     choices.push(game.actions.option({ id: 'pass', title: 'Pass' }))
 
     const [choice] = game.actions.choose(player, choices, { title: 'Bypass Protocol' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isCheap = chId === 'cheap' || (typeof choice === 'string' && choice.includes('3'))
-    const isExpensive = chId === 'expensive' || (typeof choice === 'string' && choice.includes('5'))
+    const chId = choice.id
+    const isCheap = chId === 'cheap'
+    const isExpensive = chId === 'expensive'
 
     if (!isCheap && !isExpensive) {
       return

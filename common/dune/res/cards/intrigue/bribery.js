@@ -27,7 +27,7 @@ module.exports = {
       player.decrementCounter('solari', 2)
       const fc = constants.FACTIONS.map(f => game.actions.option({ id: f, title: f, kind: 'faction' }))
       const [fChoice] = game.actions.choose(player, fc, { title: '+1 Influence with:' })
-      const faction = typeof fChoice === 'object' ? fChoice.id : fChoice
+      const faction = fChoice.id
       factions.gainInfluence(game, player, faction)
     }
   },

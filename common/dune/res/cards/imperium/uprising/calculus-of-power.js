@@ -49,11 +49,9 @@ module.exports = {
         ...emperorCards.map(c => game.actions.cardOption(c, 'imperium-card')),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Trash Emperor card for +3 Swords?' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
-        const card = typeof choice === 'object'
-          ? emperorCards.find(c => c.id === choice.id)
-          : emperorCards.find(c => c.name === choice)
+      const chId = choice.id
+      if (chId !== 'pass') {
+        const card = emperorCards.find(c => c.id === choice.id)
         if (card) {
           deckEngine.trashCard(game, card)
           addStrength(game, player, 'card', 'Calculus of Power', 3 * constants.SWORD_STRENGTH)

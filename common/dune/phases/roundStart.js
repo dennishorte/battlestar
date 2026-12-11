@@ -64,8 +64,8 @@ function roundStartPhase(game) {
         ], {
           title: `Defensive bonus (${location}): deploy 1 troop from supply to Conflict?`,
         })
-        const chId = typeof choice === 'object' ? choice.id : choice
-        if (chId === 'deploy' || choice === 'Deploy') {
+        const chId = choice.id
+        if (chId === 'deploy') {
           deploy.recruitTroops(game, controller, 1, { to: 'conflict', silent: true })
           game.log.add({
             template: '{player} deploys 1 troop to Conflict (defensive bonus for {location})',

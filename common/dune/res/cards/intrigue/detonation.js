@@ -38,9 +38,9 @@ module.exports = {
     }
     choices.push(game.actions.option({ id: 'pass', title: 'Pass' }))
     const [choice] = game.actions.choose(player, choices, { title: 'Detonation' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isShield = chId === 'shield' || (typeof choice === 'string' && choice.includes('Shield Wall'))
-    const isDeploy = chId === 'deploy' || (typeof choice === 'string' && choice.includes('Deploy'))
+    const chId = choice.id
+    const isShield = chId === 'shield'
+    const isDeploy = chId === 'deploy'
     if (isShield) {
       breakShieldWall(game, player)
     }

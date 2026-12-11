@@ -1,7 +1,7 @@
 'use strict'
 
 const factions = require('../../../../systems/factions.js')
-const constants = require('../../../constants.js')
+
 module.exports = {
   id: "firm-grip",
   name: "Firm Grip",
@@ -48,14 +48,9 @@ module.exports = {
       const [choice] = game.actions.choose(player, factionChoices, {
         title: 'Firm Grip: Pay 2 Solari for +1 Influence? (choose faction)',
       })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      const chTitle = typeof choice === 'object' ? choice.title : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      if (choice.id !== 'pass') {
         player.decrementCounter('solari', 2)
-        const factionId = ['guild', 'bene-gesserit', 'fremen'].includes(chId)
-          ? chId
-          : constants.normalizeFactionId(chTitle)
-        factions.gainInfluence(game, player, factionId)
+        factions.gainInfluence(game, player, choice.id)
       }
     }
   },

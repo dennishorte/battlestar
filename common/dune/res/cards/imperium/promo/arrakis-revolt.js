@@ -43,8 +43,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Pay 2 Spice: Destroy Shield Wall & Deploy Sandworm' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Arrakis Revolt' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         player.decrementCounter('spice', 2)
         breakShieldWall(game, player)
         deploy.deploySandworms(game, player, 1)

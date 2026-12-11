@@ -45,8 +45,8 @@ module.exports = {
         game.actions.option({ id: 'trash', title: 'Trash this card for +1 Influence with every Faction' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'CHOAM Demands' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         deckEngine.trashCard(game, card)
         for (const faction of constants.FACTIONS) {
           factions.gainInfluence(game, player, faction)

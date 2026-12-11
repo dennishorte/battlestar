@@ -26,14 +26,12 @@ module.exports = {
     const [choice] = game.actions.choose(player, choices, {
       title: 'Trash an Intrigue card for +1 Intrigue and draw a card?',
     })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (choiceId === 'pass' || choice === 'Pass') {
+    const choiceId = choice.id
+    if (choiceId === 'pass') {
       return
     }
 
-    const chosen = typeof choice === 'object'
-      ? intrigueCards.find(c => c.id === choice.id)
-      : intrigueCards.find(c => c.name === choice)
+    const chosen = intrigueCards.find(c => c.id === choice.id)
     if (!chosen) {
       return
     }

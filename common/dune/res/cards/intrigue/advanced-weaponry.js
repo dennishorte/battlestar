@@ -28,8 +28,8 @@ module.exports = {
       game.actions.option({ id: 'pass', title: 'Do not pay' }),
       game.actions.option({ id: 'pay', title: 'Pay 3 Solari' }),
     ], { title: 'Advanced Weaponry' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (choiceId !== 'pay' && choice !== 'Pay 3 Solari') {
+    const choiceId = choice.id
+    if (choiceId !== 'pay') {
       return
     }
     player.decrementCounter('solari', 3, { silent: true })

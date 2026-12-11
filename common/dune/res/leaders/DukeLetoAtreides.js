@@ -31,7 +31,7 @@ module.exports = {
     const [factionChoice] = game.actions.choose(player, choices, {
       title: 'Prudent Diplomacy: Pay 1 Spice for +1 Influence?',
     })
-    const faction = typeof factionChoice === 'object' ? factionChoice.id : factionChoice
+    const faction = factionChoice.id
 
     if (faction === 'pass') {
       game.log.add({

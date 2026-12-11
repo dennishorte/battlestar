@@ -44,8 +44,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Discard 2 cards and pay 5 Solari for +1 VP' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Corrinth City' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         for (let i = 0; i < 2; i++) {
           const cards = handZone.cardlist()
           if (cards.length > 0) {
@@ -68,15 +68,15 @@ module.exports = {
       choices.push(game.actions.option({ id: 'council', title: 'Pay 5 Solari for High Council seat' }))
     }
     const [choice] = game.actions.choose(player, choices, { title: 'Corrinth City' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    if (chId === 'solari' || choice === '+5 Solari') {
+    const chId = choice.id
+    if (chId === 'solari') {
       player.incrementCounter('solari', 5, { silent: true })
       game.log.add({
         template: '{player} gains {amount} {resource}',
         args: { player, amount: 5, resource: 'solari' },
       })
     }
-    else if (chId === 'council' || choice === 'Pay 5 Solari for High Council seat') {
+    else if (chId === 'council') {
       player.decrementCounter('solari', 5)
       player.setCounter('hasHighCouncil', 1, { silent: true })
       game.log.add({ template: '{player} takes High Council seat', args: { player } })

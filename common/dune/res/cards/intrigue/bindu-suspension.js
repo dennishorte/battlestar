@@ -29,8 +29,8 @@ module.exports = {
         game.actions.option({ id: 'continue', title: 'Continue Turn' }),
         game.actions.option({ id: 'pass', title: 'Pass Turn' }),
       ], { title: 'Bindu Suspension: Pass your turn?', window: 'effect' })
-      const passId = typeof passChoice === 'object' ? passChoice.id : passChoice
-      if ((passId === 'pass' || passChoice === 'Pass Turn') && game.state.turnTracking) {
+      const passId = passChoice.id
+      if ((passId === 'pass') && game.state.turnTracking) {
         game.state.turnTracking.passedTurn = true
       }
     }

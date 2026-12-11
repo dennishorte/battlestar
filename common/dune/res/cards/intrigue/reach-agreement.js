@@ -32,11 +32,9 @@ module.exports = {
       }
       choices.push(game.actions.option({ id: 'pass', title: 'Pass' }))
       const [choice] = game.actions.choose(player, choices, { title: 'Retreat for +1 Contract?' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
-        const count = (typeof chId === 'string' && chId.startsWith('retreat-'))
-          ? parseInt(chId.replace('retreat-', ''))
-          : parseInt(String(choice).match(/\d+/)[0])
+      const chId = choice.id
+      if (chId !== 'pass') {
+        const count = parseInt(chId.replace('retreat-', ''), 10)
         deploy.retreatTroops(game, player, count)
         const choam = require('../../../systems/choam.js')
         choam.takeContract(game, player)

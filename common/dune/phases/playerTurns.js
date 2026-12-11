@@ -105,8 +105,8 @@ function playerTurnsPhase(game) {
             game.actions.option({ id: 'continue', title: 'Continue Turn' }),
             game.actions.option({ id: 'pass', title: 'Pass Turn' }),
           ], { title: 'Bindu Suspension: Pass your turn?' })
-          const passId = typeof passChoice === 'object' ? passChoice.id : passChoice
-          if (passId === 'pass' || passChoice === 'Pass Turn') {
+          const passId = passChoice.id
+          if (passId === 'pass') {
             game.log.add({ template: '{player} passes their turn (Bindu Suspension)', args: { player } })
             continue
           }
@@ -237,15 +237,12 @@ function agentTurn(game, player, card) {
     window: 'turn',
   })
   const [spaceChoice] = spaceResult
-  const spaceId = typeof spaceChoice === 'object' ? spaceChoice.id : null
-  const spaceTitle = typeof spaceChoice === 'object' ? spaceChoice.title : spaceChoice
-  if (spaceId === 'continue') {
+  if (spaceChoice.id === 'continue') {
     game.log.add({ template: 'No valid board spaces', event: 'memo' })
     game.log.outdent()
     return
   }
-  const space = liveSpaces().find(s => s.id === spaceId)
-    || liveSpaces().find(s => s.name === spaceTitle)
+  const space = liveSpaces().find(s => s.id === spaceChoice.id)
   if (!space) {
     game.log.add({ template: 'No valid board spaces', event: 'memo' })
     game.log.outdent()
@@ -345,8 +342,8 @@ function agentTurn(game, player, card) {
     const [giChoice] = game.actions.choose(player, giChoices, {
       title: 'Gather Intelligence?',
     })
-    const giId = typeof giChoice === 'object' ? giChoice.id : giChoice
-    if (giId !== 'no' && giChoice !== 'No') {
+    const giId = giChoice.id
+    if (giId !== 'no') {
       game.log.add({
         template: '{player} gathers intelligence at {boardSpace}',
         args: { player, boardSpace: space.name },
@@ -366,8 +363,7 @@ function agentTurn(game, player, card) {
     const [order] = game.actions.choose(player, orderChoices, {
       title: 'Which effect to resolve first?',
     })
-    const orderTitle = typeof order === 'object' ? order.title : order
-    if (orderTitle === card.name) {
+    if (order.id === card.id) {
       resolveCardAgentAbilityLogged(game, player, card)
       resolveBoardSpaceEffectsLogged(game, player, space)
     }
@@ -624,7 +620,7 @@ function acquireOneCard(game, player, opts = {}) {
       return false
     }
     const [chosen] = picked
-    const chosenId = typeof chosen === 'object' ? chosen.id : chosen
+    const chosenId = chosen.id
     if (!chosenId || chosenId === '__pass__') {
       return false
     }
@@ -969,8 +965,8 @@ function deployUnits(game, player, opts = {}) {
         const [targetChoice] = game.actions.choose(player, targetChoices, {
           title: 'Force an enemy troop to retreat?',
         })
-        const targetId = typeof targetChoice === 'object' ? targetChoice.id : targetChoice
-        if (targetId !== 'pass' && targetChoice !== 'Pass') {
+        const targetId = targetChoice.id
+        if (targetId !== 'pass') {
           const target = game.players.byName(targetId)
           deploy.retreatTroops(game, target, 1, { silent: true })
           game.log.add({
@@ -1112,13 +1108,11 @@ function payDiscardCost(game, player, optional) {
     choices.unshift(game.actions.option({ id: 'pass', title: 'Do not discard' }))
   }
   const [choice] = game.actions.choose(player, choices, { title: 'Discard a card' })
-  const choiceId = typeof choice === 'object' ? choice.id : choice
-  if (choiceId === 'pass' || choice === 'Do not discard') {
+  const choiceId = choice.id
+  if (choiceId === 'pass') {
     return false
   }
-  const discarded = typeof choice === 'object'
-    ? hand.find(c => c.id === choice.id)
-    : hand.find(c => c.name === choice)
+  const discarded = hand.find(c => c.id === choice.id)
   if (!discarded) {
     return false
   }
@@ -1239,11 +1233,7 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
       const [selected] = game.actions.choose(player, labels, {
         title: 'Choose an option',
       })
-      const selId = typeof selected === 'object' ? selected.id : null
-      const selTitle = typeof selected === 'object' ? selected.title : selected
-      const chosen = selId
-        ? available.find((c, idx) => (c.id || `choice-${idx}`) === selId)
-        : available.find(c => c.label === selTitle)
+      const chosen = available.find((c, idx) => (c.id || `choice-${idx}`) === selected.id)
 
       // Pay choice cost
       if (chosen.cost) {
@@ -1277,7 +1267,7 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
       const [factionChoice] = game.actions.choose(player, factionChoices, {
         title: effect.promptTitle || 'Choose a faction to gain Influence',
       })
-      const faction = typeof factionChoice === 'object' ? factionChoice.id : factionChoice
+      const faction = factionChoice.id
       factions.gainInfluence(game, player, faction, effect.amount)
       break
     }
@@ -1347,11 +1337,9 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
           const [choice] = game.actions.choose(player, choices, {
             title: trashCount > 1 ? `Choose a card to trash (${ti + 1} of ${trashCount})` : 'Choose a card to trash',
           })
-          const chId = typeof choice === 'object' ? choice.id : choice
-          if (chId !== 'pass' && choice !== 'Pass') {
-            const entry = typeof choice === 'object'
-              ? entries.find(e => `${e.card.id}:${e.label}` === choice.id)
-              : entries.find(e => `${e.card.name} (${e.label})` === choice)
+          const chId = choice.id
+          if (chId !== 'pass') {
+            const entry = entries.find(e => `${e.card.id}:${e.label}` === choice.id)
             if (entry) {
               deckEngine.trashCard(game, entry.card, player)
             }
@@ -1423,11 +1411,9 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
         const [trashChoice] = game.actions.choose(player, trashChoices, {
           title: 'Choose an Intrigue card to trash',
         })
-        const trashId = typeof trashChoice === 'object' ? trashChoice.id : trashChoice
-        if (trashId !== 'pass' && trashChoice !== 'Pass') {
-          const card = typeof trashChoice === 'object'
-            ? intrigueCards.find(c => c.id === trashChoice.id)
-            : intrigueCards.find(c => c.name === trashChoice)
+        const trashId = trashChoice.id
+        if (trashId !== 'pass') {
+          const card = intrigueCards.find(c => c.id === trashChoice.id)
           if (card) {
             deckEngine.trashCard(game, card, player)
             deckEngine.drawIntrigueCard(game, player, 1)
@@ -1462,12 +1448,7 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
         const [recallChoice] = game.actions.choose(player, recallChoices, {
           title: 'Choose an Agent to recall',
         })
-        const recallId = typeof recallChoice === 'object' ? recallChoice.id : null
-        const recallTitle = typeof recallChoice === 'object' ? recallChoice.title : recallChoice
-        const spaceId = recallId || occupiedSpaces.find(([id]) => {
-          const bs = boardSpaces.find(s => s.id === id)
-          return (bs ? bs.name : id) === recallTitle
-        })?.[0]
+        const spaceId = recallChoice.id
         if (spaceId) {
           const occupants = game.state.boardSpaces[spaceId]
           const idx = occupants.indexOf(player.name)
@@ -1551,10 +1532,7 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
           const [retreatChoice] = game.actions.choose(player, retreatChoices, {
             title: 'Retreat troops from the Conflict',
           })
-          const retreatId = typeof retreatChoice === 'object' ? retreatChoice.id : null
-          retreatCount = retreatId
-            ? parseInt(retreatId.replace('retreat-', ''))
-            : parseInt(String(retreatChoice).match(/\d+/)[0])
+          retreatCount = parseInt(retreatChoice.id.replace('retreat-', ''), 10)
         }
         else {
           retreatCount = maxRetreat
@@ -1622,7 +1600,7 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
         const [factionChoice] = game.actions.choose(player, factionChoices, {
           title: 'Choose faction to lose Influence',
         })
-        const faction = typeof factionChoice === 'object' ? factionChoice.id : factionChoice
+        const faction = factionChoice.id
         factions.loseInfluence(game, player, faction, effect.amount)
       }
       break
@@ -1639,10 +1617,7 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
         const [deployChoice] = game.actions.choose(player, deployChoices, {
           title: 'Deploy troops to the Conflict',
         })
-        const deployId = typeof deployChoice === 'object' ? deployChoice.id : null
-        const count = deployId
-          ? parseInt(deployId.replace('deploy-', ''))
-          : parseInt(String(deployChoice).match(/\d+/)[0])
+        const count = parseInt(deployChoice.id.replace('deploy-', ''), 10)
         if (count > 0) {
           deploy.deployFromGarrison(game, player, count)
         }
@@ -1727,8 +1702,8 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
           ], {
             title: 'Choose: discard a card or lose a troop',
           })
-          const cId = typeof choice === 'object' ? choice.id : choice
-          if (cId === 'discard-card' || choice === 'Discard a card') {
+          const cId = choice.id
+          if (cId === 'discard-card') {
             resolveEffect(game, opponent, { type: 'opponent-discard', amount: 1 }, null)
           }
           else {
@@ -1804,8 +1779,8 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
           game.actions.option({ id: 'pass', title: 'Do not commission' }),
           game.actions.option({ id: 'commission', title: 'Commission a dreadnought' }),
         ], { title: 'Dreadnought' })
-        const commissionId = typeof commissionChoice === 'object' ? commissionChoice.id : commissionChoice
-        if (commissionId === 'pass' || commissionChoice === 'Do not commission') {
+        const commissionId = commissionChoice.id
+        if (commissionId === 'pass') {
           break
         }
       }
@@ -1823,8 +1798,8 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
         game.actions.option({ id: 'acquire', title: 'Acquire Tech at a 1 spice discount' }),
         game.actions.option({ id: 'negotiator', title: 'Place a Negotiator' }),
       ], { title: 'Tech Negotiation' })
-      const choiceId = typeof choice === 'object' ? choice.id : choice
-      if (choiceId === 'negotiator' || choice === 'Place a Negotiator') {
+      const choiceId = choice.id
+      if (choiceId === 'negotiator') {
         resolveEffect(game, player, { type: 'place-negotiator' }, space, sourceName, card)
       }
       else {
@@ -2300,14 +2275,12 @@ function offerPlotIntrigue(game, player) {
       title: 'Play a Plot Intrigue card?',
     })
 
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (choiceId === 'pass' || choice === 'Pass') {
+    const choiceId = choice.id
+    if (choiceId === 'pass') {
       return
     }
 
-    const card = typeof choice === 'object'
-      ? plotCards.find(c => c.id === choice.id)
-      : plotCards.find(c => c.name === choice)
+    const card = plotCards.find(c => c.id === choice.id)
     if (!card) {
       return
     }

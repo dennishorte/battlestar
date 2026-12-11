@@ -43,9 +43,9 @@ module.exports = {
     }
     choices.push(game.actions.option({ id: 'pass', title: 'Pass' }))
     const [choice] = game.actions.choose(player, choices, { title: 'Local Fence' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isSpiceTrade = chId === 'spice-for-solari' || (typeof choice === 'string' && choice.includes('2 Spice'))
-    const isSolariTrade = chId === 'solari-for-spice' || (typeof choice === 'string' && choice.includes('5 Solari'))
+    const chId = choice.id
+    const isSpiceTrade = chId === 'spice-for-solari'
+    const isSolariTrade = chId === 'solari-for-spice'
     if (isSpiceTrade) {
       player.decrementCounter('spice', 2)
       player.incrementCounter('solari', 5)

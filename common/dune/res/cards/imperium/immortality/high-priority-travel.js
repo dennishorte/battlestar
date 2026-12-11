@@ -42,8 +42,8 @@ module.exports = {
         game.actions.option({ id: 'combat', title: 'Turn space into a Combat space' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'High Priority Travel' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      const isDraw = chId === 'draw' || (typeof choice === 'string' && choice.includes('Draw'))
+      const chId = choice.id
+      const isDraw = chId === 'draw'
       if (isDraw) {
         deckEngine.drawCards(game, player, 1)
       }

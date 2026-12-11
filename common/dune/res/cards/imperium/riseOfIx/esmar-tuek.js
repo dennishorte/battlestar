@@ -43,8 +43,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Pay 1 Spice for +1 BG Influence and Draw 1 card' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Esmar Tuek' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         player.decrementCounter('spice', 1)
         factions.gainInfluence(game, player, 'bene-gesserit')
         deckEngine.drawCards(game, player, 1)

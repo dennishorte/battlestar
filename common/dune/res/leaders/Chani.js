@@ -24,10 +24,10 @@ module.exports = {
         game.actions.option({ id: 'trade', title: 'Trade 1 Water for 2 Draws' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Fedaykin Maneuver' })
-      action = typeof choice === 'object' ? choice.id : choice
+      action = choice.id
     }
 
-    if (action === 'retreat' || action === 'Retreat any number of troops') {
+    if (action === 'retreat') {
       if (deployedTroops === 0) {
         game.log.add({ template: '{player}: Fedaykin Maneuver — no troops to retreat', args: { player } })
         return
@@ -36,7 +36,7 @@ module.exports = {
         game.actions.option({ id: String(i), title: i === 0 ? 'Pass' : `${i} troop${i === 1 ? '' : 's'}` })
       )
       const [countChoice] = game.actions.choose(player, countChoices, { title: 'Fedaykin Maneuver: how many troops to retreat?' })
-      const countId = typeof countChoice === 'object' ? countChoice.id : countChoice
+      const countId = countChoice.id
       const count = parseInt(countId, 10)
       if (count > 0) {
         deploy.retreatTroops(game, player, count)

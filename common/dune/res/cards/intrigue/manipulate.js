@@ -35,13 +35,11 @@ module.exports = {
     const [choice] = game.actions.choose(player, choices, {
       title: 'Manipulate: Remove a card from the Imperium Row',
     })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (choiceId === 'pass' || choice === 'Pass') {
+    const choiceId = choice.id
+    if (choiceId === 'pass') {
       return
     }
-    const card = typeof choice === 'object'
-      ? rowCards.find(c => c.id === choice.id)
-      : rowCards.find(c => c.name === choice)
+    const card = rowCards.find(c => c.id === choice.id)
     if (!card) {
       return
     }

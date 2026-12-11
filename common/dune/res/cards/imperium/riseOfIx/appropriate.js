@@ -45,8 +45,8 @@ module.exports = {
       game.actions.option({ id: 'spice', title: 'Pay Spice' }),
       game.actions.option({ id: 'solari', title: 'Pay Solari' }),
     ], { title: 'Appropriate: pay for one Tech tile' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    const payWith = choiceId === 'solari' || choice === 'Pay Solari' ? 'solari' : 'spice'
+    const choiceId = choice.id
+    const payWith = choiceId === 'solari' ? 'solari' : 'spice'
     require('../../../../systems/tech.js').acquireTech(game, player, { payWith })
   },
 }

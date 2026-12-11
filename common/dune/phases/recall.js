@@ -203,14 +203,12 @@ function offerEndgameIntrigue(game, player) {
       title: 'Play an Endgame Intrigue card?',
     })
 
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (choiceId === 'pass' || choice === 'Pass') {
+    const choiceId = choice.id
+    if (choiceId === 'pass') {
       return
     }
 
-    const card = typeof choice === 'object'
-      ? endgameCards.find(c => c.id === choice.id)
-      : endgameCards.find(c => c.name === choice)
+    const card = endgameCards.find(c => c.id === choice.id)
     if (!card) {
       return
     }

@@ -61,14 +61,7 @@ module.exports = {
       title: 'Choose an Agent to move (Kwisatz Haderach)',
     })
 
-    const sourceId = typeof sourceChoice === 'object' ? sourceChoice.id : null
-    const sourceTitle = typeof sourceChoice === 'object' ? sourceChoice.title : sourceChoice
-    const sourceEntry = sourceId
-      ? occupiedSpaces.find(([id]) => id === sourceId)
-      : occupiedSpaces.find(([id]) => {
-        const s = boardSpaces.find(sp => sp.id === id)
-        return (s ? s.name : id) === sourceTitle
-      })
+    const sourceEntry = occupiedSpaces.find(([id]) => id === sourceChoice.id)
 
     if (sourceEntry) {
       const [spaceId, occupants] = sourceEntry

@@ -47,8 +47,8 @@ module.exports = {
     ], {
       title: 'Devious Strength: Recall a Spy for +2 Strength?',
     })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    if (chId === 'pass' || choice === 'Pass') {
+    const chId = choice.id
+    if (chId === 'pass') {
       return
     }
     const recalled = spies.recallSpy(game, player)
@@ -91,11 +91,7 @@ module.exports = {
       const [choice] = game.actions.choose(player, labels, {
         title: 'Feyd Training: Choose your path',
       })
-      const chId = typeof choice === 'object' ? choice.id : null
-      const chTitle = typeof choice === 'object' ? choice.title : choice
-      nextNode = chId
-        ? node.next.find(n => `feyd-${n}` === chId)
-        : node.next[labels.findIndex(l => l.title === chTitle)]
+      nextNode = node.next.find(n => `feyd-${n}` === choice.id)
     }
 
     game.state.feydTrack[player.name] = nextNode

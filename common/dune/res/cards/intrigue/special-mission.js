@@ -31,9 +31,9 @@ module.exports = {
     }
     choices.push(game.actions.option({ id: 'pass', title: 'Pass' }))
     const [choice] = game.actions.choose(player, choices, { title: 'Special Mission' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    const isPlace = chId === 'place' || (typeof choice === 'string' && choice.includes('Place'))
-    const isRecall = chId === 'recall' || (typeof choice === 'string' && choice.includes('Recall'))
+    const chId = choice.id
+    const isPlace = chId === 'place'
+    const isRecall = chId === 'recall'
     if (isPlace) {
       spies.placeSpy(game, player, { icons: ['purple'] })
     }

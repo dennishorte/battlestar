@@ -158,8 +158,7 @@ function pickedFromSelection(selected) {
   }
 
   const choice = selected[0]
-  const choiceId = choice && typeof choice === 'object' ? choice.id : null
-  if (!choice || choiceId === 'continue' || choice === 'Continue') {
+  if (!choice || choice.id === 'continue') {
     return null
   }
   return parseDeployChoice(choice)
@@ -255,7 +254,7 @@ function listGarrisonChoices(game, player, limit) {
 }
 
 function parseDeployChoice(choice) {
-  const choiceId = typeof choice === 'object' ? choice.id : null
+  const choiceId = choice.id
   if (!choiceId || choiceId === 'continue') {
     return null
   }
@@ -343,8 +342,8 @@ function settleConflictDreadnoughts(game, winner) {
       game.actions.option({ id: 'detonate', title: 'Send it to your supply' }),
       game.actions.option({ id: 'keep', title: 'Do not' }),
     ], { title: 'Detonation Devices: 1 Victory Point instead of parking?' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    if (choiceId === 'detonate' || choice === 'Send it to your supply') {
+    const choiceId = choice.id
+    if (choiceId === 'detonate') {
       detonate(game, winner)
       returnToGarrison(game, winner, winner.dreadnoughtsInConflict)
       return
@@ -363,10 +362,7 @@ function settleConflictDreadnoughts(game, winner) {
       title: spaceName(game, id),
       kind: 'board-space',
     })), { title: 'Park a dreadnought' })
-    const choiceId = typeof choice === 'object' ? choice.id : choice
-    location = open.find(id => id === choiceId)
-      || open.find(id => spaceName(game, id) === choice)
-      || open[0]
+    location = open.find(id => id === choice.id) || open[0]
   }
   parkOn(game, winner, location)
   returnToGarrison(game, winner, winner.dreadnoughtsInConflict)

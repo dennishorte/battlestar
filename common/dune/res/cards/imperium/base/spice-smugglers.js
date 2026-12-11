@@ -45,8 +45,8 @@ module.exports = {
     ], {
       title: 'Spice Smugglers: Pay 2 Spice for +1 Spacing Guild Influence and +3 Solari?',
     })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    if (chId === 'pass' || choice === 'Pass') {
+    const chId = choice.id
+    if (chId === 'pass') {
       return
     }
     player.decrementCounter('spice', 2, { silent: true })

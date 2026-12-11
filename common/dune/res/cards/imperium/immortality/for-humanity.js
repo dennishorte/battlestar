@@ -46,8 +46,8 @@ module.exports = {
           ...loseFactions.map(f => game.actions.option({ id: f, title: f, kind: 'faction' })),
         ]
         const [choice] = game.actions.choose(player, choices, { title: 'Lose 2 Influence for +1 VP?' })
-        const chId = typeof choice === 'object' ? choice.id : choice
-        if (chId !== 'pass' && choice !== 'Pass') {
+        const chId = choice.id
+        if (chId !== 'pass') {
           factions.loseInfluence(game, player, chId, 2)
           player.incrementCounter('vp', 1, { silent: true, source: 'For Humanity' })
           game.log.add({ template: '{player}: +1 VP', args: { player } })

@@ -37,11 +37,9 @@ module.exports = {
         })),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Questionable Methods' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
-        const faction = chId.startsWith('lose-')
-          ? chId.slice('lose-'.length)
-          : loseFactions.find(f => (typeof choice === 'string' ? choice : choice.title).includes(f))
+      const chId = choice.id
+      if (chId !== 'pass') {
+        const faction = chId.slice('lose-'.length)
         factions.loseInfluence(game, player, faction, 1)
         addStrength(game, player, 'intrigue', 'Questionable Methods', 4 * constants.SWORD_STRENGTH)
       }

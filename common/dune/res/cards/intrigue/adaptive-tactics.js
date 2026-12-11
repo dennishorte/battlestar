@@ -29,8 +29,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Spend 1 Spice for +1 Troop and Combat space' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Adaptive Tactics' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         player.decrementCounter('spice', 1)
         deploy.recruitTroops(game, player, 1)
         if (game.state.turnTracking) {

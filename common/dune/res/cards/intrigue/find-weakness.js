@@ -34,8 +34,8 @@ module.exports = {
         game.actions.option({ id: 'recall', title: 'Recall 1 Spy for +3 Swords' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Find Weakness' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId === 'pass' || choice === 'Pass') {
+      const chId = choice.id
+      if (chId === 'pass') {
         game.log.add({ template: '{player}: +2 Swords', args: { player } })
         return
       }

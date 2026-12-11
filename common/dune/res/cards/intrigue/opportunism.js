@@ -34,8 +34,8 @@ module.exports = {
       game.actions.option({ id: 'pay', title: 'Lose 1 Influence with 2 Factions + 2 Solari -> +1 VP' }),
     ]
     const [choice] = game.actions.choose(player, choices, { title: 'Opportunism' })
-    const chId = typeof choice === 'object' ? choice.id : choice
-    if (chId === 'pass' || choice === 'Pass') {
+    const chId = choice.id
+    if (chId === 'pass') {
       return
     }
 

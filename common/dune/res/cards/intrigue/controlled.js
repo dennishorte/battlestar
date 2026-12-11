@@ -34,9 +34,9 @@ module.exports = {
         choices.push(game.actions.option({ id: 'draw', title: `Pay 1 Solari: Draw ${topCard.name}` }))
       }
       const [choice] = game.actions.choose(player, choices, { title: 'Controlled: Top card' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      const isDiscard = chId === 'discard' || (typeof choice === 'string' && choice.includes('Discard'))
-      const isDraw = chId === 'draw' || (typeof choice === 'string' && choice.includes('Draw'))
+      const chId = choice.id
+      const isDiscard = chId === 'discard'
+      const isDraw = chId === 'draw'
       if (isDiscard) {
         deckEngine.discardCard(game, player, topCard)
       }

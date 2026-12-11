@@ -44,13 +44,11 @@ module.exports = {
         ...hand.map(c => game.actions.cardOption(c, 'imperium-card')),
       ]
       const [choice] = game.actions.choose(player, choices, { title })
-      const choiceId = typeof choice === 'object' ? choice.id : choice
-      if (choiceId === 'pass' || choice === 'Do not discard') {
+      const choiceId = choice.id
+      if (choiceId === 'pass') {
         return null
       }
-      return typeof choice === 'object'
-        ? hand.find(c => c.id === choice.id)
-        : hand.find(c => c.name === choice)
+      return hand.find(c => c.id === choice.id)
     }
     const first = pick('Discard a card (1 of 2)')
     if (!first) {

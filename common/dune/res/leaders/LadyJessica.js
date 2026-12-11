@@ -56,8 +56,8 @@ module.exports = {
           const [choice] = game.actions.choose(player, choices, {
             title: 'Reverend Mother: Repeat board space effects?',
           })
-          const chId = typeof choice === 'object' ? choice.id : choice
-          if (chId !== 'pass' && choice !== 'Pass') {
+          const chId = choice.id
+          if (chId !== 'pass') {
             player.decrementCounter('water', 1, { silent: true })
             game.log.add({
               template: '{player}: Reverend Mother — pays {amount} {resource}, repeats {space} effects',
@@ -84,8 +84,8 @@ module.exports = {
         const [choice] = game.actions.choose(player, choices, {
           title: 'Lady Jessica: Activate Spice Agony?',
         })
-        const chId = typeof choice === 'object' ? choice.id : choice
-        if (chId !== 'pass' && choice !== 'Pass') {
+        const chId = choice.id
+        if (chId !== 'pass') {
           player.decrementCounter('spice', 1, { silent: true })
           deckEngine.drawIntrigueCard(game, player, 1)
           player.decrementCounter('troopsInSupply', 1, { silent: true })
@@ -111,8 +111,8 @@ module.exports = {
         const [choice] = game.actions.choose(player, choices, {
           title: 'Reverend Mother: Activate Water of Life?',
         })
-        const chId = typeof choice === 'object' ? choice.id : choice
-        if (chId !== 'pass' && choice !== 'Pass') {
+        const chId = choice.id
+        if (chId !== 'pass') {
           player.decrementCounter('spice', 1, { silent: true })
           player.incrementCounter('water', 1, { silent: true })
           game.log.add({

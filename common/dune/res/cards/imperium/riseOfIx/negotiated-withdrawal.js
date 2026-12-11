@@ -46,12 +46,12 @@ module.exports = {
         game.actions.option({ id: 'retreat', title: 'Retreat 3 troops for +1 Influence' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Negotiated Withdrawal' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         deploy.retreatTroops(game, player, 3)
         const fc = constants.FACTIONS.map(f => game.actions.option({ id: f, title: f, kind: 'faction' }))
         const [fChoice] = game.actions.choose(player, fc, { title: '+1 Influence with:' })
-        const faction = typeof fChoice === 'object' ? fChoice.id : fChoice
+        const faction = fChoice.id
         factions.gainInfluence(game, player, faction)
       }
     }

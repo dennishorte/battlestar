@@ -42,11 +42,7 @@ module.exports = {
       kind: 'board-space',
     }))
     const [choice] = game.actions.choose(player, spaceChoices, { title: 'Block a board space' })
-    const chId = typeof choice === 'object' ? choice.id : null
-    const chTitle = typeof choice === 'object' ? choice.title : choice
-    const space = chId
-      ? boardSpacesData.find(s => s.id === chId)
-      : boardSpacesData.find(s => s.name === chTitle)
+    const space = boardSpacesData.find(s => s.id === choice.id)
     if (space) {
       if (!game.state.blockedSpaces) {
         game.state.blockedSpaces = []

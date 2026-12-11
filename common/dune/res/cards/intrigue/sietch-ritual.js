@@ -48,10 +48,6 @@ module.exports = {
     ], {
       title: 'Choose a faction',
     })
-    const chId = typeof factionChoice === 'object' ? factionChoice.id : null
-    const faction = chId
-      ? chId
-      : (factionChoice === 'Bene Gesserit' ? 'bene-gesserit' : 'fremen')
-    factions.gainInfluence(game, player, faction, 1)
+    factions.gainInfluence(game, player, factionChoice.id, 1)
   },
 }

@@ -42,8 +42,8 @@ module.exports = {
         game.actions.option({ id: 'pay', title: 'Pay 4 Spice for +1 Victory Point' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Smuggler\'s Haven' })
-      const chId = typeof choice === 'object' ? choice.id : choice
-      if (chId !== 'pass' && choice !== 'Pass') {
+      const chId = choice.id
+      if (chId !== 'pass') {
         player.decrementCounter('spice', 4)
         player.incrementCounter('vp', 1, { silent: true, source: "Smuggler's Haven" })
         game.log.add({ template: '{player} gains 1 Victory Point', args: { player } })
