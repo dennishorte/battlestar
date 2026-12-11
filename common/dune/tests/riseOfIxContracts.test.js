@@ -64,7 +64,6 @@ describe('Rise of Ix contracts', () => {
 
     t.choose(game, 'Agent Turn.Dune, The Desert Planet')
     t.choose(game, 'Smuggling')
-    t.choose(game, 'Advance')
 
     expect(game.zones.byId('dennis.contractsCompleted').cardlist().map(card => card.definition.defId)).toEqual(['smuggling'])
     expect(waitingTitle(game)).toBe('Choose a Contract to take')
@@ -109,7 +108,7 @@ describe('Rise of Ix contracts', () => {
 
     t.choose(game, 'Agent Turn.Dune, The Desert Planet')
     t.choose(game, 'Interstellar Shipping')
-    t.choose(game, 'Advance')
+    expect(dennis(game).freighterPosition).toBe(1)
     t.choose(game, 'Advance')
 
     expect(dennis(game).freighterPosition).toBe(2)

@@ -63,7 +63,6 @@ describe('Rise of Ix icon rules', () => {
     t.choose(game, 'Smuggling')
     t.choose(game, 'Guild Chief Administrator')
     t.choose(game, 'Do not discard')
-    t.choose(game, 'Advance')
 
     expect(game.zones.byId('dennis.hand').cardlist().map(c => c.name)).toEqual(['Dagger'])
     expect(game.zones.byId('common.trash').cardlist()).toHaveLength(0)
@@ -82,7 +81,6 @@ describe('Rise of Ix icon rules', () => {
     t.choose(game, 'Guild Chief Administrator')
     t.choose(game, 'CHOAM Delegate')
     t.choose(game, 'Pass')
-    t.choose(game, 'Advance')
 
     const discard = game.zones.byId('dennis.discard').cardlist()
     expect(discard.some(c => c.name === 'CHOAM Delegate')).toBe(true)

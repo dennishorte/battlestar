@@ -38,7 +38,6 @@ describe('Rise of Ix shipping track', () => {
 
     t.choose(game, 'Agent Turn.Dune, The Desert Planet')
     t.choose(game, 'Smuggling')
-    t.choose(game, 'Advance')
 
     const dennis = game.players.byName('dennis')
     expect(dennis.freighterPosition).toBe(1)
@@ -47,7 +46,27 @@ describe('Rise of Ix shipping track', () => {
     expect(dennis.troopsInGarrison).toBe(3)
   })
 
-  test('recalling from the bottom pays nothing', () => {
+  test('a freighter on the starting space advances without a recall option', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      dennis: { hand: ['Dune, The Desert Planet'], intrigue: ['Expedite'], spice: 1 },
+    })
+    game.run()
+
+    t.choose(game, 'Agent Turn.Dune, The Desert Planet')
+    t.choose(game, 'Smuggling')
+
+    expect(game.waiting.selectors[0].title).toBe('Move your Freighter')
+    expect(t.currentChoices(game)).toEqual(['Advance'])
+
+    t.choose(game, 'Advance')
+    const dennis = game.players.byName('dennis')
+    expect(dennis.freighterPosition).toBe(1)
+    expect(dennis.solari).toBe(1)
+    expect(dennis.spice).toBe(1)
+  })
+
+  test('with nothing else to decide, a freighter on the starting space just advances', () => {
     const game = t.fixture({ useRiseOfIx: true })
     t.setBoard(game, {
       dennis: { hand: ['Dune, The Desert Planet'] },
@@ -56,6 +75,23 @@ describe('Rise of Ix shipping track', () => {
 
     t.choose(game, 'Agent Turn.Dune, The Desert Planet')
     t.choose(game, 'Smuggling')
+
+    const dennis = game.players.byName('dennis')
+    expect(dennis.freighterPosition).toBe(1)
+    expect(dennis.solari).toBe(1)
+    expect(game.waiting.selectors[0].title).not.toBe('Move your Freighter')
+  })
+
+  test('version 8 still offers a recall from the starting space, and it pays nothing', () => {
+    const game = t.fixture({ useRiseOfIx: true, version: 8 })
+    t.setBoard(game, {
+      dennis: { hand: ['Dune, The Desert Planet'] },
+    })
+    game.run()
+
+    t.choose(game, 'Agent Turn.Dune, The Desert Planet')
+    t.choose(game, 'Smuggling')
+    expect(t.currentChoices(game)).toEqual(['Advance', 'Recall'])
     t.choose(game, 'Recall')
 
     const dennis = game.players.byName('dennis')
@@ -157,7 +193,6 @@ describe('Rise of Ix shipping track', () => {
     expect(game.waiting.selectors[0].title).toBe('Shipping: +1 Influence')
     t.choose(game, 'fremen')
     t.choose(game, '2 Spice')
-    t.choose(game, 'Advance')
 
     const dennis = game.players.byName('dennis')
     expect(dennis.troopsInGarrison).toBe(3)
@@ -270,7 +305,7 @@ describe('Rise of Ix shipping track', () => {
 
     t.choose(game, 'Agent Turn.Dune, The Desert Planet')
     t.choose(game, 'Interstellar Shipping')
-    t.choose(game, 'Advance')
+    expect(game.players.byName('dennis').freighterPosition).toBe(1)
     t.choose(game, 'Advance')
 
     expect(game.players.byName('dennis').freighterPosition).toBe(2)

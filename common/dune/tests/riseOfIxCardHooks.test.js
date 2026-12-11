@@ -44,7 +44,6 @@ describe('Rise of Ix shipping and tech cards', () => {
     t.choose(game, 'Agent Turn.Landing Rights')
     t.choose(game, 'Arrakeen')
     t.choose(game, 'Landing Rights')
-    t.choose(game, 'Advance')
 
     expect(game.players.byName('dennis').freighterPosition).toBe(1)
   })
@@ -55,7 +54,6 @@ describe('Rise of Ix shipping and tech cards', () => {
     game.run()
 
     t.choose(game, 'Reveal Turn')
-    t.choose(game, 'Advance')
 
     expect(game.players.byName('dennis').freighterPosition).toBe(1)
   })
@@ -67,7 +65,6 @@ describe('Rise of Ix shipping and tech cards', () => {
 
     t.choose(game, 'Reveal Turn')
     t.choose(game, 'Appropriate')
-    t.choose(game, 'Advance')
 
     expect(game.players.byName('dennis').freighterPosition).toBe(1)
     expect(game.zones.byId('dennis.discard').cardlist().some(c => c.name === 'Appropriate')).toBe(true)
@@ -86,7 +83,6 @@ describe('Rise of Ix shipping and tech cards', () => {
     t.choose(game, 'Appropriate')
     t.choose(game, 'Pay Solari')
     t.choose(game, 'Windtraps for 2 Solari')
-    t.choose(game, 'Advance')
 
     const dennis = game.players.byName('dennis')
     expect(dennis.solari).toBe(1)
@@ -104,7 +100,6 @@ describe('Rise of Ix shipping and tech cards', () => {
     t.choose(game, 'Smuggling')
     t.choose(game, 'Ixian Engineer')
     t.choose(game, 'Windtraps for 2 Spice')
-    t.choose(game, 'Advance')
 
     expect(game.players.byName('dennis').spice).toBe(0)
     expect(game.state.ownedTech.dennis.map(tile => tile.definition.defId)).toEqual(['windtraps'])
@@ -180,7 +175,7 @@ describe('Rise of Ix shipping and tech cards', () => {
 
     t.choose(game, 'Agent Turn.Embedded Agent')
     t.choose(game, 'Embedded Agent')
-    t.choose(game, 'Advance')
+    expect(game.players.byName('dennis').freighterPosition).toBe(1)
     t.choose(game, 'Advance')
 
     expect(game.players.byName('dennis').freighterPosition).toBe(2)

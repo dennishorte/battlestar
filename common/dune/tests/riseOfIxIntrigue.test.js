@@ -73,7 +73,6 @@ describe('Rise of Ix intrigue cards', () => {
 
     t.playPlot(game, 'Expedite')
     t.choose(game, 'Pay 1 Spice')
-    t.choose(game, 'Advance')
 
     expect(game.players.byName('dennis').spice).toBe(0)
     expect(game.players.byName('dennis').freighterPosition).toBe(1)

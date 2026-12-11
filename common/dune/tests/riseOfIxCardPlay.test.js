@@ -493,7 +493,6 @@ describe('Rise of Ix cards that still needed a played game', () => {
     t.choose(again, 'Smuggling')
     t.choose(again, 'Weirding Way')
     t.choose(again, 'Take another turn')
-    t.choose(again, 'Advance')
     expect(again.waiting.selectors[0].actor).toBe('dennis')
     expect(title(again)).toBe('Choose Turn')
 
@@ -504,7 +503,6 @@ describe('Rise of Ix cards that still needed a played game', () => {
     t.choose(declined, 'Smuggling')
     t.choose(declined, 'Weirding Way')
     t.choose(declined, 'Pass')
-    t.choose(declined, 'Advance')
     expect(declined.waiting.selectors[0].actor).not.toBe('dennis')
   })
 

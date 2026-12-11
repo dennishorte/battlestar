@@ -90,10 +90,11 @@ TestUtil.fixture = function(options = {}) {
   const game = DuneFactory({
     game: 'Dune Imperium: Uprising',
     // Current rules. Placed before ...options so a test can pass an older
-    // version and keep that rules set. Version 8 uses one tech pile and
+    // version and keep that rules set. Version 9 does not offer a freighter
+    // recall from the starting space. Version 8 uses one tech pile and
     // three face-up tiles. Version 7 takes shipping rewards from the
     // highest space down.
-    version: 8,
+    version: 9,
     name: options.name || 'test_game',
     seed: options.seed || 'test_seed',
     players: activePlayers,

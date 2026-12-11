@@ -486,7 +486,6 @@ describe('Rise of Ix leaders', () => {
 
     t.choose(game, 'Agent Turn.Dune, The Desert Planet')
     t.choose(game, 'Smuggling')
-    t.choose(game, 'Advance')
 
     expect(dennis(game).solari).toBe(2)
     expect(dennis(game).water).toBe(0)

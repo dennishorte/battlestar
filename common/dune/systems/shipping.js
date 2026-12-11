@@ -4,6 +4,8 @@
 // 0 is the empty bottom, below every reward. Freighters start there.
 // 1 is the lowest reward, 2 the middle, 3 the top.
 // Advancing pays nothing. Recalling pays the current reward and every reward below it.
+// Version 9 does not offer a recall from the starting space. That space pays nothing.
+// Older games still ask, so a stored answer still matches its prompt.
 // Version 7 takes those rewards from the highest space down.
 // Older games still ask which one to take next, so a stored answer still matches its prompt.
 
@@ -26,7 +28,9 @@ function moveOnce(game, player) {
   if (position < TOP) {
     choices.push(game.actions.option({ id: 'advance', title: 'Advance' }))
   }
-  choices.push(game.actions.option({ id: 'recall', title: 'Recall' }))
+  if (position > 0 || (game.settings.version || 1) < 9) {
+    choices.push(game.actions.option({ id: 'recall', title: 'Recall' }))
+  }
 
   const [choice] = game.actions.choose(player, choices, { title: 'Move your Freighter' })
   const choiceId = typeof choice === 'object' ? choice.id : choice
