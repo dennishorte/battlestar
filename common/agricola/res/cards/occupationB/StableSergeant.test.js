@@ -107,7 +107,7 @@ describe('Stable Sergeant', () => {
 
     t.choose(game, 'Lessons A')
     t.choose(game, 'Stable Sergeant')
-    // No prompt for animals — card played but no offer
+    expect(t.currentChoices(game)).not.toContain('Pay 2 food for 1 sheep, 1 boar, 1 cattle')
 
     t.testBoard(game, {
       dennis: {
@@ -139,12 +139,121 @@ describe('Stable Sergeant', () => {
 
     t.choose(game, 'Lessons A')
     t.choose(game, 'Stable Sergeant')
-    // No prompt — can't accommodate all 3 animals
+    expect(t.currentChoices(game)).not.toContain('Pay 2 food for 1 sheep, 1 boar, 1 cattle')
 
     t.testBoard(game, {
       dennis: {
         occupations: ['stable-sergeant-b167'],
         food: 5,  // unchanged — no pastures, no offer
+      },
+    })
+  })
+
+  test('one pasture cannot hold three different animals', () => {
+    const game = t.fixture({ cardSets: ['occupationB', 'test'], numPlayers: 4 })
+    t.setBoard(game, {
+      firstPlayer: 'dennis',
+      dennis: {
+        hand: ['stable-sergeant-b167'],
+        food: 5,
+        farmyard: {
+          // Capacity 4, but every animal in a pasture must be the same type.
+          // Together with the house pet, that is two homes, not three.
+          pastures: [
+            { spaces: [{ row: 0, col: 2 }, { row: 0, col: 3 }] },
+          ],
+        },
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Lessons A')
+    t.choose(game, 'Stable Sergeant')
+    expect(t.currentChoices(game)).not.toContain('Pay 2 food for 1 sheep, 1 boar, 1 cattle')
+
+    t.testBoard(game, {
+      dennis: {
+        occupations: ['stable-sergeant-b167'],
+        food: 5,
+        farmyard: {
+          pastures: [
+            { spaces: [{ row: 0, col: 2 }, { row: 0, col: 3 }] },
+          ],
+        },
+      },
+    })
+  })
+
+  test('two pastures and the house pet are enough', () => {
+    const game = t.fixture({ cardSets: ['occupationB', 'test'], numPlayers: 4 })
+    t.setBoard(game, {
+      firstPlayer: 'dennis',
+      dennis: {
+        hand: ['stable-sergeant-b167'],
+        food: 5,
+        farmyard: {
+          pastures: [
+            { spaces: [{ row: 0, col: 2 }] },
+            { spaces: [{ row: 1, col: 2 }] },
+          ],
+        },
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Lessons A')
+    t.choose(game, 'Stable Sergeant')
+    t.choose(game, 'Pay 2 food for 1 sheep, 1 boar, 1 cattle')
+
+    t.testBoard(game, {
+      dennis: {
+        occupations: ['stable-sergeant-b167'],
+        food: 3,
+        pet: 'cattle',
+        animals: { sheep: 1, boar: 1, cattle: 1 },
+        farmyard: {
+          pastures: [
+            { spaces: [{ row: 0, col: 2 }], sheep: 1 },
+            { spaces: [{ row: 1, col: 2 }], boar: 1 },
+          ],
+        },
+      },
+    })
+  })
+
+  test('moves a split flock so all three animals can stay', () => {
+    const game = t.fixture({ cardSets: ['occupationB', 'test'], numPlayers: 4 })
+    t.setBoard(game, {
+      firstPlayer: 'dennis',
+      dennis: {
+        hand: ['stable-sergeant-b167'],
+        food: 5,
+        farmyard: {
+          pastures: [
+            { spaces: [{ row: 0, col: 2 }, { row: 0, col: 3 }], sheep: 1 },
+            { spaces: [{ row: 1, col: 2 }], sheep: 1 },
+          ],
+        },
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Lessons A')
+    t.choose(game, 'Stable Sergeant')
+    t.choose(game, 'Pay 2 food for 1 sheep, 1 boar, 1 cattle')
+
+    t.testBoard(game, {
+      dennis: {
+        occupations: ['stable-sergeant-b167'],
+        food: 3,
+        pet: 'cattle',
+        animals: { sheep: 3, boar: 1, cattle: 1 },
+        farmyard: {
+          pastures: [
+            { spaces: [{ row: 0, col: 2 }, { row: 0, col: 3 }], sheep: 3 },
+            { spaces: [{ row: 1, col: 2 }], boar: 1 },
+          ],
+        },
       },
     })
   })

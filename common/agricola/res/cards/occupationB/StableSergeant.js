@@ -7,12 +7,10 @@ module.exports = {
   players: "4+",
   text: "When you play this card, you can pay 2 food to get 1 sheep, 1 wild boar, and 1 cattle, but only if you can accommodate all three animals on your farm.",
   onPlay(game, player) {
-    if (player.food < 2) {
-      return
-    }
-    if (!player.canPlaceAnimals('sheep', 1) ||
-        !player.canPlaceAnimals('boar', 1) ||
-        !player.canPlaceAnimals('cattle', 1)) {
+    const animals = { sheep: 1, boar: 1, cattle: 1 }
+    // One pasture or the house pet can look free for every type at once.
+    // The trade is allowed only when all three can stay on the farm together.
+    if (player.food < 2 || !player.canHouseAnimals(animals)) {
       return
     }
 
@@ -27,10 +25,12 @@ module.exports = {
 
     if (choice[0].id === 'pay') {
       player.payCost({ food: 2 })
-      game.actions.handleAnimalPlacement(player, { sheep: 1, boar: 1, cattle: 1 })
+      if (!player.placeHousedAnimals(animals)) {
+        game.actions.handleAnimalPlacement(player, animals)
+      }
       game.log.add({
         template: '{player} pays 2 food for 1 sheep, 1 boar, 1 cattle from {card}',
-        args: { player , card: this},
+        args: { player, card: this },
       })
     }
   },

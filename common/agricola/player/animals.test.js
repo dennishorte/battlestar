@@ -389,4 +389,86 @@ describe('animals', () => {
     expect(dennis.getTotalAnimals('cattle')).toBe(3)
     expect(dennis.getTotalAnimals('sheep')).toBe(1)
   })
+
+  test('canHouseAnimals counts a shared pasture once', () => {
+    const game = t.fixture()
+    game.run()
+
+    const dennis = game.players.byName('dennis')
+    // One pasture holds one type. The house holds one pet. That is two homes.
+    t.addPasture(dennis, [{ row: 2, col: 0 }, { row: 2, col: 1 }])
+
+    expect(dennis.canPlaceAnimals('sheep', 1)).toBe(true)
+    expect(dennis.canPlaceAnimals('boar', 1)).toBe(true)
+    expect(dennis.canPlaceAnimals('cattle', 1)).toBe(true)
+    expect(dennis.canHouseAnimals({ sheep: 1, boar: 1, cattle: 1 })).toBe(false)
+  })
+
+  test('canHouseAnimals is true when each animal has its own home', () => {
+    const game = t.fixture()
+    game.run()
+
+    const dennis = game.players.byName('dennis')
+    t.addPasture(dennis, [{ row: 2, col: 0 }])
+    t.addPasture(dennis, [{ row: 2, col: 1 }])
+
+    expect(dennis.canHouseAnimals({ sheep: 1, boar: 1, cattle: 1 })).toBe(true)
+  })
+
+  test('canHouseAnimals counts an unfenced stable as its own home', () => {
+    const game = t.fixture()
+    game.run()
+
+    const dennis = game.players.byName('dennis')
+    t.addPasture(dennis, [{ row: 2, col: 0 }])
+    dennis.buildStable(2, 1)
+
+    expect(dennis.canHouseAnimals({ sheep: 1, boar: 1, cattle: 1 })).toBe(true)
+  })
+
+  test('canHouseAnimals keeps one pasture empty for Herbal Garden', () => {
+    const game = t.fixture()
+    game.run()
+
+    const dennis = game.players.byName('dennis')
+    t.setPlayerCards(game, dennis, 'minorImprovements', ['herbal-garden-e036'])
+    t.addPasture(dennis, [{ row: 2, col: 0 }])
+    t.addPasture(dennis, [{ row: 2, col: 1 }])
+
+    // One pasture must stay empty, so only the other pasture and the house remain.
+    expect(dennis.canHouseAnimals({ sheep: 1, boar: 1, cattle: 1 })).toBe(false)
+
+    t.addPasture(dennis, [{ row: 2, col: 2 }])
+    expect(dennis.canHouseAnimals({ sheep: 1, boar: 1, cattle: 1 })).toBe(true)
+  })
+
+  test('placeHousedAnimals puts sheep on a sheep-only card to free the pasture', () => {
+    const game = t.fixture()
+    game.run()
+
+    const dennis = game.players.byName('dennis')
+    t.setPlayerCards(game, dennis, 'minorImprovements', ['dollys-mother-e084'])
+    t.addPasture(dennis, [{ row: 2, col: 0 }])
+
+    expect(dennis.placeHousedAnimals({ sheep: 1, boar: 1, cattle: 1 })).toBe(true)
+    expect(dennis.getCardAnimals('dollys-mother-e084').sheep).toBe(1)
+    expect(dennis.getTotalAnimals('sheep')).toBe(1)
+    expect(dennis.getTotalAnimals('boar')).toBe(1)
+    expect(dennis.getTotalAnimals('cattle')).toBe(1)
+  })
+
+  test('placeHousedAnimals gathers a split flock so the new animals fit', () => {
+    const game = t.fixture()
+    game.run()
+
+    const dennis = game.players.byName('dennis')
+    t.addPasture(dennis, [{ row: 2, col: 0 }, { row: 2, col: 1 }], 'sheep', 1)
+    t.addPasture(dennis, [{ row: 1, col: 2 }], 'sheep', 1)
+
+    expect(dennis.canHouseAnimals({ sheep: 1, boar: 1, cattle: 1 })).toBe(true)
+    expect(dennis.placeHousedAnimals({ sheep: 1, boar: 1, cattle: 1 })).toBe(true)
+    expect(dennis.getTotalAnimals('sheep')).toBe(3)
+    expect(dennis.getTotalAnimals('boar')).toBe(1)
+    expect(dennis.getTotalAnimals('cattle')).toBe(1)
+  })
 })

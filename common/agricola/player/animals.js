@@ -510,6 +510,55 @@ AgricolaPlayer.prototype.canAccommodateAnimals = function(animalType, count) {
   return this.getRearrangeableAnimalCapacity(animalType) >= count
 }
 
+/**
+ * True when every animal in `additional` can stay on the farm together with
+ * the animals already there. Animals may move between pastures, the house,
+ * unfenced stables, and cards. Cooking or releasing does not count as room.
+ * A shared spot (one pasture, the pet, one stable) counts once, not once per type.
+ */
+AgricolaPlayer.prototype.canHouseAnimals = function(additional = {}) {
+  return planAnimalHousing(this, additional) !== null
+}
+
+/**
+ * Put `additional` animals on the farm, moving animals already there when
+ * that is what makes room. Returns false without changing the farm when
+ * they cannot all be kept.
+ */
+AgricolaPlayer.prototype.placeHousedAnimals = function(additional = {}) {
+  const target = housedAnimalTarget(this, additional)
+  const snapshot = this._snapshotAnimalState()
+
+  if (tryPlaceAdditional(this, additional)) {
+    return true
+  }
+  this._restoreAnimalState(snapshot)
+
+  this._consolidateAnimals()
+  if (tryPlaceAdditional(this, additional)) {
+    return true
+  }
+  this._restoreAnimalState(snapshot)
+
+  const plan = planAnimalHousing(this, additional)
+  if (!plan) {
+    return false
+  }
+
+  clearAnimalLocations(this)
+  for (const step of plan) {
+    putAnimalsAtLocation(this, step.loc, step.counts)
+  }
+
+  for (const type of res.animalTypes) {
+    if (this.getTotalAnimals(type) !== target[type]) {
+      this._restoreAnimalState(snapshot)
+      return false
+    }
+  }
+  return true
+}
+
 AgricolaPlayer.prototype.placeAnimals = function(animalType, count) {
   // Try to place animals automatically
   let remaining = count
@@ -1245,4 +1294,308 @@ AgricolaPlayer.prototype._getBreedingRequirement = function(type) {
     }
   }
   return 2
+}
+
+function housedAnimalTarget(player, additional) {
+  const target = {}
+  for (const type of res.animalTypes) {
+    target[type] = player.getTotalAnimals(type) + (additional[type] || 0)
+  }
+  return target
+}
+
+function tryPlaceAdditional(player, additional) {
+  for (const type of res.animalTypes) {
+    const count = additional[type] || 0
+    if (count <= 0) {
+      continue
+    }
+    if (!player.placeAnimals(type, count)) {
+      return false
+    }
+  }
+  return true
+}
+
+function clearAnimalLocations(player) {
+  for (const type of res.animalTypes) {
+    player.housePets[type] = 0
+  }
+  for (const pasture of player.farmyard.pastures) {
+    pasture.animalType = null
+    pasture.animalCount = 0
+  }
+  for (const stable of player.getStableSpaces()) {
+    if (player.getPastureAtSpace(stable.row, stable.col)) {
+      continue
+    }
+    const space = player.getSpace(stable.row, stable.col)
+    if (!space) {
+      continue
+    }
+    space.animal = null
+    space.animalCount = 0
+  }
+  for (const cardId of Object.keys(player.cardAnimals)) {
+    for (const type of res.animalTypes) {
+      if (player.cardAnimals[cardId]) {
+        player.cardAnimals[cardId][type] = 0
+      }
+    }
+  }
+}
+
+function putAnimalsAtLocation(player, loc, counts) {
+  for (const type of res.animalTypes) {
+    const count = counts[type] || 0
+    if (count <= 0) {
+      continue
+    }
+
+    if (loc.type === 'house') {
+      player.housePets[type] = (player.housePets[type] || 0) + count
+    }
+    else if (loc.type === 'pasture') {
+      const pastureId = parseInt(loc.id.replace('pasture-', ''), 10)
+      const pasture = player.farmyard.pastures.find(p => p.id === pastureId)
+      if (!pasture) {
+        continue
+      }
+      if (!pasture.animalType) {
+        pasture.animalType = type
+        pasture.animalCount = count
+      }
+      else {
+        pasture.animalCount += count
+      }
+    }
+    else if (loc.type === 'unfenced-stable') {
+      const [, row, col] = loc.id.split('-').map(Number)
+      const space = player.getSpace(row, col)
+      if (!space) {
+        continue
+      }
+      space.animal = type
+      space.animalCount = (space.animalCount || 0) + count
+    }
+    else if (loc.type === 'card') {
+      player.addCardAnimal(loc.cardId, type, count)
+    }
+  }
+}
+
+// Assign pastures, the house, stables, and cards so every demanded animal has
+// a spot. Per-type card limits are used first. A single-type spot is given to
+// one type. A mixed spot's room is split across types. Returns the placements,
+// or null when the animals cannot all be kept.
+function planAnimalHousing(player, additional) {
+  const demand = housedAnimalTarget(player, additional)
+  if (res.animalTypes.every(type => demand[type] === 0)) {
+    return []
+  }
+
+  const locations = player.getAnimalPlacementLocations()
+  let reservedPastureId = null
+  if (player.mustKeepPastureEmpty()) {
+    const pastures = locations.filter(loc => loc.type === 'pasture' && loc.maxCapacity > 0)
+    if (pastures.length > 0) {
+      pastures.sort((a, b) => a.maxCapacity - b.maxCapacity || String(a.id).localeCompare(String(b.id)))
+      reservedPastureId = pastures[0].id
+    }
+  }
+
+  const plan = []
+  const bins = []
+  const mixed = []
+
+  for (const loc of locations) {
+    if (loc.id === reservedPastureId) {
+      continue
+    }
+
+    if (loc.perTypeLimits) {
+      const counts = {}
+      for (const type of res.animalTypes) {
+        const take = Math.min(demand[type], loc.perTypeLimits[type] || 0)
+        if (take > 0) {
+          counts[type] = take
+          demand[type] -= take
+        }
+      }
+      if (Object.keys(counts).length > 0) {
+        plan.push({ loc, counts })
+      }
+      continue
+    }
+
+    const capacity = loc.maxCapacity || 0
+    if (capacity <= 0) {
+      continue
+    }
+
+    const allowed = loc.allowedTypes && loc.allowedTypes.length > 0
+      ? loc.allowedTypes.filter(type => res.animalTypes.includes(type))
+      : res.animalTypes.slice()
+    if (allowed.length === 0) {
+      continue
+    }
+
+    if (loc.mixedTypes) {
+      mixed.push({ loc, capacity, allowed })
+    }
+    else {
+      bins.push({ loc, capacity, allowed })
+    }
+  }
+
+  bins.sort((a, b) => b.capacity - a.capacity || String(a.loc.id).localeCompare(String(b.loc.id)))
+
+  if (!assignAnimalBins(bins, 0, demand, mixed, plan, new Set())) {
+    return null
+  }
+  return plan
+}
+
+function assignAnimalBins(bins, index, demand, mixed, plan, failed) {
+  const key = `${index}:${res.animalTypes.map(type => demand[type]).join(',')}`
+  if (failed.has(key)) {
+    return false
+  }
+  if (res.animalTypes.every(type => demand[type] <= 0)) {
+    return true
+  }
+  if (!animalBinsCanCover(bins, index, demand, mixed)) {
+    failed.add(key)
+    return false
+  }
+
+  if (index >= bins.length) {
+    const steps = assignMixedAnimalPools(mixed, demand)
+    if (!steps) {
+      failed.add(key)
+      return false
+    }
+    plan.push(...steps)
+    return true
+  }
+
+  const bin = bins[index]
+  const needy = bin.allowed.filter(type => demand[type] > 0)
+  if (needy.length === 0) {
+    if (assignAnimalBins(bins, index + 1, demand, mixed, plan, failed)) {
+      return true
+    }
+    failed.add(key)
+    return false
+  }
+
+  for (const type of needy) {
+    const take = Math.min(bin.capacity, demand[type])
+    demand[type] -= take
+    plan.push({ loc: bin.loc, counts: { [type]: take } })
+    if (assignAnimalBins(bins, index + 1, demand, mixed, plan, failed)) {
+      return true
+    }
+    plan.pop()
+    demand[type] += take
+  }
+
+  failed.add(key)
+  return false
+}
+
+function animalBinsCanCover(bins, index, demand, mixed) {
+  const cap = { sheep: 0, boar: 0, cattle: 0 }
+  for (let i = index; i < bins.length; i++) {
+    for (const type of bins[i].allowed) {
+      cap[type] += bins[i].capacity
+    }
+  }
+  for (const pool of mixed) {
+    for (const type of pool.allowed) {
+      cap[type] += pool.capacity
+    }
+  }
+  return res.animalTypes.every(type => demand[type] <= cap[type])
+}
+
+// Split mixed holders across types. Net flow from each type to each holder is
+// how many of that type the holder keeps.
+function assignMixedAnimalPools(pools, demand) {
+  const types = res.animalTypes.filter(type => demand[type] > 0)
+  const need = types.reduce((sum, type) => sum + demand[type], 0)
+  if (need === 0) {
+    return []
+  }
+
+  const usable = pools.filter(pool => pool.capacity > 0 && pool.allowed.some(type => demand[type] > 0))
+  if (usable.length === 0) {
+    return null
+  }
+
+  const typeCount = types.length
+  const poolCount = usable.length
+  const source = 0
+  const sink = typeCount + poolCount + 1
+  const nodeCount = sink + 1
+  const typeNode = index => index + 1
+  const poolNode = index => typeCount + 1 + index
+  const residual = Array.from({ length: nodeCount }, () => Array(nodeCount).fill(0))
+
+  types.forEach((type, index) => {
+    residual[source][typeNode(index)] = demand[type]
+  })
+  usable.forEach((pool, poolIndex) => {
+    types.forEach((type, typeIndex) => {
+      if (pool.allowed.includes(type)) {
+        residual[typeNode(typeIndex)][poolNode(poolIndex)] = demand[type]
+      }
+    })
+    residual[poolNode(poolIndex)][sink] = pool.capacity
+  })
+
+  let flow = 0
+  while (flow < need) {
+    const prev = Array(nodeCount).fill(-1)
+    const queue = [source]
+    prev[source] = source
+    for (let head = 0; head < queue.length; head++) {
+      const from = queue[head]
+      for (let to = 0; to < nodeCount; to++) {
+        if (prev[to] === -1 && residual[from][to] > 0) {
+          prev[to] = from
+          queue.push(to)
+        }
+      }
+    }
+    if (prev[sink] === -1) {
+      return null
+    }
+
+    let added = need - flow
+    for (let node = sink; node !== source; node = prev[node]) {
+      added = Math.min(added, residual[prev[node]][node])
+    }
+    for (let node = sink; node !== source; node = prev[node]) {
+      const from = prev[node]
+      residual[from][node] -= added
+      residual[node][from] += added
+    }
+    flow += added
+  }
+
+  const steps = []
+  usable.forEach((pool, poolIndex) => {
+    const counts = {}
+    types.forEach((type, typeIndex) => {
+      const used = residual[poolNode(poolIndex)][typeNode(typeIndex)]
+      if (used > 0) {
+        counts[type] = used
+      }
+    })
+    if (Object.keys(counts).length > 0) {
+      steps.push({ loc: pool.loc, counts })
+    }
+  })
+  return steps
 }
