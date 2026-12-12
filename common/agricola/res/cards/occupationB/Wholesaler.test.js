@@ -1,129 +1,38 @@
 const t = require('../../../testutil_v2.js')
 
 describe('Wholesaler', () => {
-  // Card text: "Place 1 vegetable, 1 wild boar, 1 stone, and 1 cattle on
-  // this card. Each time you use an action space card on round spaces 8 to
-  // 11, you get the corresponding good from this card."
-  // Uses onPlay + onAction hooks. Card is 3+ players.
+  // Place 1 vegetable, 1 wild boar, 1 stone, and 1 cattle on this card.
+  // The first time you use the round 8–11 space that already gives that good,
+  // you get one extra of the same good. The spaces are shuffled within their
+  // stages, so the good follows the card, not the round number.
 
-  test('using round 8 action gives 1 vegetable', () => {
+  function startWithWholesaler(extra = {}) {
     const game = t.fixture({ numPlayers: 3 })
     t.setBoard(game, {
-      actionSpaces: ['Grain Utilization', 'Sheep Market', 'Fencing', 'Major Improvement',
-        'Basic Wish for Children', 'Western Quarry', 'House Redevelopment',
-        'Vegetable Seeds'],
       firstPlayer: 'dennis',
+      actionSpaces: extra.actionSpaces,
       dennis: {
         hand: ['wholesaler-b137'],
-      },
-    })
-    game.run()
-
-    // Play Wholesaler via Lessons A
-    t.choose(game, 'Lessons A')
-    t.choose(game, 'Wholesaler')
-
-    // Other players take actions
-    t.choose(game, 'Forest')       // micah
-    t.choose(game, 'Clay Pit')     // scott
-
-    // Use Vegetable Seeds (round 8) → get 1 veg from action + 1 from Wholesaler
-    t.choose(game, 'Vegetable Seeds')
-
-    t.testBoard(game, {
-      dennis: {
-        vegetables: 2,  // 1 from action + 1 from Wholesaler
-        occupations: ['wholesaler-b137'],
-      },
-    })
-  })
-
-  test('using round 9 action gives 1 boar', () => {
-    const game = t.fixture({ numPlayers: 3 })
-    t.setBoard(game, {
-      actionSpaces: ['Grain Utilization', 'Sheep Market', 'Fencing', 'Major Improvement',
-        'Basic Wish for Children', 'Western Quarry', 'House Redevelopment',
-        'Vegetable Seeds', 'Pig Market'],
-      firstPlayer: 'dennis',
-      dennis: {
-        hand: ['wholesaler-b137'],
-      },
-    })
-    game.run()
-
-    // Play Wholesaler
-    t.choose(game, 'Lessons A')
-    t.choose(game, 'Wholesaler')
-
-    t.choose(game, 'Forest')       // micah
-    t.choose(game, 'Clay Pit')     // scott
-
-    // Pig Market (round 9) → get 1 boar from action (pet)
-    // Wholesaler tries to add 1 boar but canPlaceAnimals fails (pet already taken)
-    t.choose(game, 'Pig Market')
-
-    t.testBoard(game, {
-      dennis: {
-        animals: { boar: 1 },
-        pet: 'boar',
-        occupations: ['wholesaler-b137'],
-      },
-    })
-  })
-
-  test('using round 10 action gives 1 stone', () => {
-    const game = t.fixture({ numPlayers: 3 })
-    t.setBoard(game, {
-      actionSpaces: ['Grain Utilization', 'Sheep Market', 'Fencing', 'Major Improvement',
-        'Basic Wish for Children', 'Western Quarry', 'House Redevelopment',
-        'Vegetable Seeds', 'Pig Market',
-        'Cattle Market'],
-      firstPlayer: 'dennis',
-      dennis: {
-        hand: ['wholesaler-b137'],
+        ...(extra.dennis || {}),
       },
     })
     game.run()
 
     t.choose(game, 'Lessons A')
     t.choose(game, 'Wholesaler')
+    t.choose(game, 'Forest')
+    t.choose(game, 'Clay Pit')
+    return game
+  }
 
-    t.choose(game, 'Forest')       // micah
-    t.choose(game, 'Clay Pit')     // scott
+  const pasture = [{ spaces: [{ row: 2, col: 0 }] }]
 
-    // Cattle Market is round 10 → gives 1 stone from Wholesaler + cattle from action
-    t.choose(game, 'Cattle Market')
-
-    t.testBoard(game, {
-      dennis: {
-        stone: 1,  // from Wholesaler (round 10)
-        animals: { cattle: 1 },
-        pet: 'cattle',
-        occupations: ['wholesaler-b137'],
-      },
+  test('Vegetable Seeds gives an extra vegetable even when it is not on round 8', () => {
+    // Stage 3 is listed pig-then-vegetable, so Vegetable Seeds is round 9.
+    const game = startWithWholesaler({
+      actionSpaces: ['Pig Market', 'Vegetable Seeds'],
     })
-  })
 
-  test('goods are consumed once used', () => {
-    const game = t.fixture({ numPlayers: 3 })
-    t.setBoard(game, {
-      actionSpaces: ['Grain Utilization', 'Sheep Market', 'Fencing', 'Major Improvement',
-        'Basic Wish for Children', 'Western Quarry', 'House Redevelopment',
-        'Vegetable Seeds'],
-      firstPlayer: 'dennis',
-      dennis: {
-        hand: ['wholesaler-b137'],
-      },
-    })
-    game.run()
-
-    t.choose(game, 'Lessons A')
-    t.choose(game, 'Wholesaler')
-
-    t.choose(game, 'Forest')       // micah
-    t.choose(game, 'Clay Pit')     // scott
-
-    // Use Vegetable Seeds (round 8) to consume the vegetable
     t.choose(game, 'Vegetable Seeds')
 
     t.testBoard(game, {
@@ -132,28 +41,143 @@ describe('Wholesaler', () => {
         occupations: ['wholesaler-b137'],
       },
     })
+    expect(game.cardState('wholesaler-b137').goods).toEqual(['boar', 'stone', 'cattle'])
   })
 
-  test('does not trigger on actions outside rounds 8-11', () => {
-    const game = t.fixture({ numPlayers: 3 })
-    t.setBoard(game, {
-      actionSpaces: ['Grain Utilization', 'Sheep Market', 'Fencing', 'Major Improvement',
-        'Basic Wish for Children', 'Western Quarry', 'House Redevelopment',
-        'Vegetable Seeds'],
-      firstPlayer: 'dennis',
+  test('Pig Market gives an extra wild boar even when it is on round 8', () => {
+    const game = startWithWholesaler({
+      actionSpaces: [{ ref: 'Pig Market', accumulated: 1 }, 'Vegetable Seeds'],
       dennis: {
-        hand: ['wholesaler-b137'],
+        farmyard: { pastures: pasture },
       },
     })
-    game.run()
 
-    t.choose(game, 'Lessons A')
-    t.choose(game, 'Wholesaler')
+    t.choose(game, 'Pig Market')
 
-    t.choose(game, 'Forest')       // micah
-    t.choose(game, 'Clay Pit')     // scott
+    t.testBoard(game, {
+      dennis: {
+        vegetables: 0,
+        pet: null,
+        animals: { boar: 2 },
+        occupations: ['wholesaler-b137'],
+        farmyard: {
+          pastures: [{ spaces: [{ row: 2, col: 0 }], boar: 2 }],
+        },
+      },
+    })
+    expect(game.cardState('wholesaler-b137').goods).toEqual(['vegetables', 'stone', 'cattle'])
+  })
 
-    // Sheep Market (round 2) — outside 8-11, no bonus
+  test('the extra boar is still received when only the pet slot is free', () => {
+    const game = startWithWholesaler({
+      actionSpaces: [{ ref: 'Pig Market', accumulated: 1 }, 'Vegetable Seeds'],
+    })
+
+    t.choose(game, 'Pig Market')
+    // Market boar takes the pet slot. The extra boar still arrives and is released.
+    t.action(game, 'animal-placement', {
+      placements: [],
+      overflow: { release: { boar: 1 } },
+    })
+
+    t.testBoard(game, {
+      dennis: {
+        pet: 'boar',
+        animals: { boar: 1 },
+        occupations: ['wholesaler-b137'],
+      },
+    })
+    expect(game.cardState('wholesaler-b137').goods).toEqual(['vegetables', 'stone', 'cattle'])
+  })
+
+  test('Cattle Market gives an extra cattle even when it is on round 10', () => {
+    const game = startWithWholesaler({
+      actionSpaces: [{ ref: 'Cattle Market', accumulated: 1 }, 'Eastern Quarry'],
+      dennis: {
+        farmyard: { pastures: pasture },
+      },
+    })
+
+    t.choose(game, 'Cattle Market')
+
+    t.testBoard(game, {
+      dennis: {
+        stone: 0,
+        pet: null,
+        animals: { cattle: 2 },
+        occupations: ['wholesaler-b137'],
+        farmyard: {
+          pastures: [{ spaces: [{ row: 2, col: 0 }], cattle: 2 }],
+        },
+      },
+    })
+    expect(game.cardState('wholesaler-b137').goods).toEqual(['vegetables', 'boar', 'stone'])
+  })
+
+  test('Eastern Quarry gives an extra stone even when it is on round 11', () => {
+    const game = startWithWholesaler({
+      actionSpaces: ['Cattle Market', { ref: 'Eastern Quarry', accumulated: 1 }],
+    })
+
+    t.choose(game, 'Eastern Quarry')
+
+    t.testBoard(game, {
+      dennis: {
+        stone: 2,
+        animals: { cattle: 0 },
+        occupations: ['wholesaler-b137'],
+      },
+    })
+    expect(game.cardState('wholesaler-b137').goods).toEqual(['vegetables', 'boar', 'cattle'])
+  })
+
+  test('using the same space again does not give another vegetable', () => {
+    const game = startWithWholesaler({
+      actionSpaces: ['Vegetable Seeds'],
+    })
+
+    t.choose(game, 'Vegetable Seeds')
+    t.choose(game, 'Reed Bank')
+    t.choose(game, 'Fishing')
+
+    // Next round. The vegetable is already off the card.
+    t.choose(game, 'Vegetable Seeds')
+
+    t.testBoard(game, {
+      dennis: {
+        vegetables: 3,
+        occupations: ['wholesaler-b137'],
+      },
+    })
+    expect(game.cardState('wholesaler-b137').goods).toEqual(['boar', 'stone', 'cattle'])
+  })
+
+  test('Western Quarry does not give the stone', () => {
+    const game = startWithWholesaler({
+      actionSpaces: [
+        { ref: 'Western Quarry', accumulated: 1 },
+        { ref: 'Eastern Quarry', accumulated: 1 },
+      ],
+    })
+
+    t.choose(game, 'Western Quarry')
+
+    t.testBoard(game, {
+      dennis: {
+        stone: 1,
+        occupations: ['wholesaler-b137'],
+      },
+    })
+    expect(game.cardState('wholesaler-b137').goods).toEqual(
+      ['vegetables', 'boar', 'stone', 'cattle']
+    )
+  })
+
+  test('does not trigger on action spaces outside rounds 8 to 11', () => {
+    const game = startWithWholesaler({
+      actionSpaces: ['Sheep Market', 'Vegetable Seeds'],
+    })
+
     t.choose(game, 'Sheep Market')
 
     t.testBoard(game, {
@@ -163,5 +187,8 @@ describe('Wholesaler', () => {
         occupations: ['wholesaler-b137'],
       },
     })
+    expect(game.cardState('wholesaler-b137').goods).toEqual(
+      ['vegetables', 'boar', 'stone', 'cattle']
+    )
   })
 })
