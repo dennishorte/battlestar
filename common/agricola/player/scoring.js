@@ -27,6 +27,10 @@ AgricolaPlayer.prototype.getUnusedSpaceCount = function() {
 // ---------------------------------------------------------------------------
 
 AgricolaPlayer.prototype.getScoreState = function() {
+  return this.game.withStartOfScoring(() => this._getScoreState())
+}
+
+AgricolaPlayer.prototype._getScoreState = function() {
   let fields = this.getFieldCount()
   for (const cardId of this.playedMinorImprovements) {
     const card = this.cards.byId(cardId)
@@ -94,6 +98,10 @@ AgricolaPlayer.prototype.getCardPointsBreakdown = function() {
 }
 
 AgricolaPlayer.prototype.getBonusPoints = function() {
+  return this.game.withStartOfScoring(() => this._getBonusPoints())
+}
+
+AgricolaPlayer.prototype._getBonusPoints = function() {
   let points = this.bonusPoints || 0
 
   // Bonus from major improvements with getEndGamePoints hook
@@ -150,6 +158,10 @@ AgricolaPlayer.prototype.getBonusPoints = function() {
 // equals getBonusPoints(). Combines committed bonus (tracked by card name via the
 // hook stack in addBonusPoints) with live-computed end-game contributions.
 AgricolaPlayer.prototype.getBonusPointsBreakdown = function() {
+  return this.game.withStartOfScoring(() => this._getBonusPointsBreakdown())
+}
+
+AgricolaPlayer.prototype._getBonusPointsBreakdown = function() {
   const byLabel = {}
   const push = (label, points) => {
     if (!points) {

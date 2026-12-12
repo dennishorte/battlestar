@@ -1,7 +1,98 @@
 const { Agricola } = require('./agricola')
 
+// Goods a start-of-scoring card can hand out. Scoring reads these, then the
+// preview puts them back so the player cannot spend them during the game.
+const SCORING_SUPPLY = ['food', 'wood', 'clay', 'stone', 'reed', 'grain', 'vegetables', 'beggingCards', 'bonusPoints']
+
+function saveScoringSupply(player) {
+  const resources = {}
+  for (const type of SCORING_SUPPLY) {
+    resources[type] = player[type]
+  }
+  return {
+    player,
+    resources,
+    bonusPointsLog: { ...(player._bonusPointsLog || {}) },
+    resourcesGainedThisRound: player.resourcesGainedThisRound
+      ? { ...player.resourcesGainedThisRound }
+      : player.resourcesGainedThisRound,
+  }
+}
+
+function restoreScoringSupply(snap) {
+  for (const [type, value] of Object.entries(snap.resources)) {
+    snap.player.setResource(type, value)
+  }
+  snap.player._bonusPointsLog = snap.bonusPointsLog
+  snap.player.resourcesGainedThisRound = snap.resourcesGainedThisRound
+}
+
+Agricola.prototype._hasStartOfScoringHook = function() {
+  for (const player of this.players.all()) {
+    if (this.getPlayerActiveCards(player).some(card => card.hasHook('onStartScoring'))) {
+      return true
+    }
+  }
+  return false
+}
+
+// Run onStartScoring, then fn, then put the supply back. The score total
+// includes the goods. The player's supply does not, until commitStartOfScoring.
+Agricola.prototype.withStartOfScoring = function(fn) {
+  if (this._startOfScoringApplied || this._startOfScoringDepth > 0) {
+    return fn()
+  }
+  if (!this._hasStartOfScoringHook()) {
+    return fn()
+  }
+
+  this._startOfScoringDepth = 1
+  const saved = this.players.all().map(saveScoringSupply)
+  const logLength = this.log._log.length
+  const indent = this.log._indent
+  try {
+    this.callCardHook('onStartScoring')
+    return fn()
+  }
+  finally {
+    for (const snap of saved) {
+      restoreScoringSupply(snap)
+    }
+    this.log._log.length = logLength
+    this.log._indent = indent
+    this._startOfScoringDepth = 0
+  }
+}
+
+// Give the goods for real, once, before any score is added up.
+Agricola.prototype.commitStartOfScoring = function() {
+  if (this._startOfScoringApplied) {
+    return
+  }
+  const hasHook = this._hasStartOfScoringHook()
+  // Set this first so a score check inside the hook does not grant the goods
+  // a second time and then take them back.
+  this._startOfScoringApplied = true
+  if (!hasHook) {
+    return
+  }
+
+  const income = this.players.all().map(player => ({
+    player,
+    resourcesGainedThisRound: player.resourcesGainedThisRound
+      ? { ...player.resourcesGainedThisRound }
+      : player.resourcesGainedThisRound,
+  }))
+  this.callCardHook('onStartScoring')
+  // These goods are not income from the round.
+  for (const snap of income) {
+    snap.player.resourcesGainedThisRound = snap.resourcesGainedThisRound
+  }
+}
+
 Agricola.prototype.endGame = function() {
   this.log.add({ template: '=== Game Over ===' })
+  this.commitStartOfScoring()
   this.log.add({ template: 'Calculating final scores' })
   this.log.indent()
 
