@@ -30,7 +30,7 @@ module.exports = {
   house: 'Vernius',
   startingEffect: null,
   leaderAbility: 'Careful Observation\nGame Start: Put a Snooper token at 2 Influence on each Influence track.\nWhenever you reach a Snooper, move it to the topmost uncovered reward and take that reward:\n· You may discard a card for 1 Spice. The Snooper still moves.\n· Emperor: a Spy. Spacing Guild: 3 Solari. Bene Gesserit: an Intrigue card. Fremen: 1 Water\n· +1 Influence on that Snooper\'s track\n· That same reward, and +1 Influence on that track\nIf you receive that reward and reach 4 Influence in the same action, you receive it twice. Reaching 4 still awards the Alliance.',
-  signetRingAbility: 'Duplicity\nLose 1 Influence:\n· +1 Influence with a Faction that still has a Snooper token on its track',
+  signetRingAbility: 'Duplicity\nYou may lose 1 Influence:\n· +1 Influence with a Faction that still has a Snooper token on its track',
   snooperRewards: SNOOPER_REWARDS,
   complexity: 4,
 
@@ -114,11 +114,14 @@ module.exports = {
       return
     }
 
-    const [loseChoice] = game.actions.choose(player, canLose.map(faction => (
-      game.actions.option({ id: faction, title: faction, kind: 'faction' })
-    )), { title: 'Duplicity: lose 1 Influence' })
+    const [loseChoice] = game.actions.choose(player, [
+      game.actions.option({ id: 'pass', title: 'Pass' }),
+      ...canLose.map(faction => (
+        game.actions.option({ id: faction, title: faction, kind: 'faction' })
+      )),
+    ], { title: 'Duplicity: lose 1 Influence' })
     const loseFaction = loseChoice.id
-    if (!canLose.includes(loseFaction)) {
+    if (!loseFaction || loseFaction === 'pass' || !canLose.includes(loseFaction)) {
       return
     }
     factions.loseInfluence(game, player, loseFaction, 1)

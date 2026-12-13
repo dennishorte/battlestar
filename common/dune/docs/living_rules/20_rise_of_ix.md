@@ -131,7 +131,7 @@ Printed abilities that were only partly recorded before:
 
   If a reward pays the 4-Influence reward and the same action also reaches 4 Influence, you receive that reward twice. Reaching 4 still awards the Alliance.
 
-  **Duplicity:** lose 1 Influence with any Faction, then gain 1 Influence with a Faction that still has a Snooper token on its track. If that gain reaches the Snooper, move it and take the reward.
+  **Duplicity:** you may lose 1 Influence with any Faction, then gain 1 Influence with a Faction that still has a Snooper token on its track. If that gain reaches the Snooper, move it and take the reward. Passing does nothing.
 - **Viscount Hundro Moritani — Intelligence.** At the start of the game, look at the top two cards of the Intrigue deck. Keep one and put the other back on top. In Epic mode he does this after every player has drawn their starting Intrigue card. **Couriers:** pay 1 spice to move your Freighter once. This is a Freighter icon, not a dreadnought.
 - **Prince Rhombur Vernius — Heavy Lasgun Cannons.** Your dreadnoughts are worth 4 strength instead of 3. **Ixian Technology:** Acquire Tech, or use Tech Negotiation.
 - **"Princess" Yuna Moritani — Smuggling Operation.** You start with no water. Each time you gain Solari on your turn, gain 1 more. This applies to every Solari gain that turn, including Dividends. Solari from Slig Farmer adds only 1 extra Solari from this ability. **Final Delivery:** pay 7 Solari to gain 1 Influence of your choice, 1 troop, and 1 spice.

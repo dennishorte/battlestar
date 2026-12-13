@@ -361,6 +361,7 @@ describe('Rise of Ix leaders', () => {
     t.choose(game, 'Agent Turn.Signet Ring')
     t.choose(game, 'Tech Negotiation')
     t.choose(game, 'Signet Ring')
+    t.choose(game, 'emperor')
     t.choose(game, 'fremen')
 
     expect(dennis(game).getInfluence('emperor')).toBe(0)
@@ -452,6 +453,27 @@ describe('Rise of Ix leaders', () => {
     expect(dennis(game).spice).toBe(1)
     expect(game.state.snoopers.dennis.claimed).toEqual(['fremen'])
     expect(game.state.snoopers.dennis.tracks).not.toContain('fremen')
+  })
+
+  test('Duplicity can be declined', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      leaders: { dennis: tessia },
+      dennis: {
+        handExact: ['Signet Ring'],
+        influence: { emperor: 1 },
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Agent Turn.Signet Ring')
+    t.choose(game, 'Tech Negotiation')
+    t.choose(game, 'Signet Ring')
+    t.choose(game, 'Pass')
+
+    expect(dennis(game).getInfluence('emperor')).toBe(1)
+    expect(game.state.snoopers.dennis.tracks).toEqual(['emperor', 'guild', 'bene-gesserit', 'fremen'])
+    expect(game.state.snoopers.dennis.claimed).toEqual([])
   })
 
   test('Hundro keeps one of the top two intrigue cards at game start', () => {
