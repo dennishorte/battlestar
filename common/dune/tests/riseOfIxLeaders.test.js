@@ -21,6 +21,12 @@ function waitingTitle(game) {
   return game.waiting.selectors[0].title
 }
 
+function claimSnoopers(game, playerName, claimed) {
+  const board = game.state.snoopers[playerName]
+  board.claimed = [...claimed]
+  board.tracks = board.tracks.filter(faction => !claimed.includes(faction))
+}
+
 function untilDennis(game) {
   for (let guard = 0; guard < 40; guard++) {
     const selector = game.waiting && game.waiting.selectors[0]
@@ -262,6 +268,8 @@ describe('Rise of Ix leaders', () => {
 
     expect(dennis(game).spice).toBe(1)
     expect(dennis(game).getInfluence('emperor')).toBe(2)
+    expect(game.state.snoopers.dennis.claimed).toEqual(['emperor'])
+    expect(game.state.snoopers.dennis.tracks).not.toContain('emperor')
 
     t.choose(game, 'Treachery')
 
@@ -280,8 +288,8 @@ describe('Rise of Ix leaders', () => {
       },
     })
     game.testSetBreakpoint('turn-ready', (g) => {
-      if (g.state.round === 1 && g.state.currentTurnPlayer === 'dennis' && !g.state.tessiaRewards) {
-        g.state.tessiaRewards = { dennis: 1 }
+      if (g.state.round === 1 && g.state.currentTurnPlayer === 'dennis' && g.state.snoopers.dennis.claimed.length === 0) {
+        claimSnoopers(g, 'dennis', ['emperor'])
       }
     })
     game.run()
@@ -305,8 +313,8 @@ describe('Rise of Ix leaders', () => {
       },
     })
     game.testSetBreakpoint('turn-ready', (g) => {
-      if (g.state.round === 1 && g.state.currentTurnPlayer === 'dennis' && !g.state.tessiaRewards) {
-        g.state.tessiaRewards = { dennis: 3 }
+      if (g.state.round === 1 && g.state.currentTurnPlayer === 'dennis' && g.state.snoopers.dennis.claimed.length === 0) {
+        claimSnoopers(g, 'dennis', ['emperor', 'guild', 'bene-gesserit'])
       }
     })
     game.run()
@@ -339,7 +347,7 @@ describe('Rise of Ix leaders', () => {
     expect(waitingTitle(game)).toBe('Choose a Contract to take')
   })
 
-  test('Duplicity moves influence onto a faction where Tessia has a snooper', () => {
+  test('Duplicity moves influence onto a faction that still has a Snooper', () => {
     const game = t.fixture({ useRiseOfIx: true })
     t.setBoard(game, {
       leaders: { dennis: tessia },
@@ -347,16 +355,103 @@ describe('Rise of Ix leaders', () => {
         handExact: ['Signet Ring'],
         influence: { emperor: 1 },
       },
-      spyPosts: { M: ['dennis'] },
     })
     game.run()
 
     t.choose(game, 'Agent Turn.Signet Ring')
     t.choose(game, 'Tech Negotiation')
     t.choose(game, 'Signet Ring')
+    t.choose(game, 'fremen')
 
     expect(dennis(game).getInfluence('emperor')).toBe(0)
     expect(dennis(game).getInfluence('fremen')).toBe(1)
+    expect(game.state.snoopers.dennis.tracks).toContain('fremen')
+  })
+
+  test('climbing back to 2 does not take another reward after the Snooper has moved', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      leaders: { dennis: tessia },
+      dennis: {
+        handExact: ['Treachery', 'Dagger'],
+        influence: { emperor: 1 },
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Agent Turn.Treachery')
+    t.choose(game, 'Dutiful Service')
+    t.choose(game, 'Dagger')
+
+    const player = dennis(game)
+    expect(player.spice).toBe(1)
+    game.factions.loseInfluence(player, 'emperor', 1)
+    game.factions.gainInfluence(player, 'emperor', 1)
+
+    expect(player.getInfluence('emperor')).toBe(2)
+    expect(player.spice).toBe(1)
+    expect(game.state.snoopers.dennis.claimed).toEqual(['emperor'])
+  })
+
+  test('jumping to 4 pays the track reward and the normal 4-influence bonus', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      leaders: { dennis: tessia },
+      dennis: { influence: { fremen: 1 } },
+    })
+    game.run()
+
+    claimSnoopers(game, 'dennis', ['emperor'])
+    game.factions.gainInfluence(dennis(game), 'fremen', 3)
+
+    expect(dennis(game).getInfluence('fremen')).toBe(4)
+    expect(dennis(game).water).toBe(3)
+    expect(dennis(game).vp).toBe(2)
+    expect(game.state.alliances.fremen).toBe('dennis')
+  })
+
+  test('the 4-influence reward is paid again when the same gain reaches 4', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      leaders: { dennis: tessia },
+      dennis: { influence: { fremen: 1 } },
+    })
+    game.run()
+
+    claimSnoopers(game, 'dennis', ['emperor', 'guild', 'bene-gesserit'])
+    game.factions.gainInfluence(dennis(game), 'fremen', 2)
+
+    expect(dennis(game).getInfluence('fremen')).toBe(4)
+    expect(dennis(game).water).toBe(3)
+    expect(dennis(game).vp).toBe(2)
+    expect(game.state.alliances.fremen).toBe('dennis')
+    expect(game.state.snoopers.dennis.tracks).toEqual([])
+    expect(game.state.snoopers.dennis.claimed).toEqual(['emperor', 'guild', 'bene-gesserit', 'fremen'])
+  })
+
+  test('Duplicity collects a Snooper when the gain reaches it', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      leaders: { dennis: tessia },
+      dennis: {
+        handExact: ['Signet Ring', 'Dagger'],
+        influence: { emperor: 1, fremen: 1 },
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Agent Turn.Signet Ring')
+    t.choose(game, 'Tech Negotiation')
+    t.choose(game, 'Signet Ring')
+    t.choose(game, 'emperor')
+    t.choose(game, 'fremen')
+    t.choose(game, 'Dagger')
+
+    expect(dennis(game).getInfluence('emperor')).toBe(0)
+    expect(dennis(game).getInfluence('fremen')).toBe(2)
+    expect(dennis(game).spice).toBe(1)
+    expect(game.state.snoopers.dennis.claimed).toEqual(['fremen'])
+    expect(game.state.snoopers.dennis.tracks).not.toContain('fremen')
   })
 
   test('Hundro keeps one of the top two intrigue cards at game start', () => {

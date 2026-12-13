@@ -30,9 +30,14 @@
               :key="player.name"
               class="influence-cell"
               :class="{ 'is-viewer': player.name === actor.name }">
-            <span class="influence-val"
-                  :class="levelClass(player.getInfluence(faction.id))">
-              {{ player.getInfluence(faction.id) }}
+            <span class="influence-slot">
+              <span class="influence-val"
+                    :class="levelClass(player.getInfluence(faction.id))">
+                {{ player.getInfluence(faction.id) }}
+              </span>
+              <span v-if="hasSnooper(player.name, faction.id)"
+                    class="snooper"
+                    :title="`Snooper at 2 Influence with the ${faction.name}. Reaching it moves this token onto Tessia's next reward.`">*</span>
             </span>
           </td>
           <td class="alliance-cell">
@@ -45,7 +50,10 @@
         </tr>
       </tbody>
     </table>
-    <div class="track-footnote">2 = +1 VP · 4 = alliance + bonus</div>
+    <div class="track-footnote">
+      2 = +1 VP · 4 = alliance + bonus
+      <span v-if="anySnoopers"> · * = Snooper waiting at 2</span>
+    </div>
   </div>
 </template>
 
@@ -65,10 +73,10 @@ export default {
   data() {
     return {
       factions: [
-        { id: 'emperor', short: 'Emp', bonus: 'Spy' },
-        { id: 'guild', short: 'Guild', bonus: '3 sol' },
-        { id: 'bene-gesserit', short: 'BG', bonus: 'Intrigue' },
-        { id: 'fremen', short: 'Fremen', bonus: 'Water' },
+        { id: 'emperor', short: 'Emp', name: 'Emperor', bonus: 'Spy' },
+        { id: 'guild', short: 'Guild', name: 'Spacing Guild', bonus: '3 sol' },
+        { id: 'bene-gesserit', short: 'BG', name: 'Bene Gesserit', bonus: 'Intrigue' },
+        { id: 'fremen', short: 'Fremen', name: 'Fremen', bonus: 'Water' },
       ],
     }
   },
@@ -96,6 +104,11 @@ export default {
       return request
     },
 
+    anySnoopers() {
+      const snoopers = this.game.state.snoopers || {}
+      return Object.values(snoopers).some(board => board?.tracks?.length)
+    },
+
     clickableFactionIds() {
       const ids = new Set()
       if (!this.factionChoiceRequest) {
@@ -116,6 +129,11 @@ export default {
   },
 
   methods: {
+    hasSnooper(playerName, factionId) {
+      const tracks = this.game.state.snoopers?.[playerName]?.tracks
+      return Array.isArray(tracks) && tracks.includes(factionId)
+    },
+
     clickFaction(factionId) {
       if (!this.clickableFactionIds.has(factionId)) {
         return
@@ -225,6 +243,20 @@ export default {
 .influence-cell {
   text-align: center;
   padding: .15em .2em;
+}
+
+.influence-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .2em;
+}
+
+.snooper {
+  color: #0e6b62;
+  font-weight: 700;
+  font-size: .85em;
+  line-height: 1;
 }
 
 .influence-val {

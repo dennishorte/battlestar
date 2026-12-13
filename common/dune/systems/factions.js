@@ -114,12 +114,17 @@ function checkAllianceOnLoss(game, player, faction) {
 
 /**
  * Apply the bonus for reaching 4 influence with a faction.
+ * `opts.reward` pays that same bonus as a leader reward, without the
+ * "reaches 4" line. The caller logs the reward. A later real crossing
+ * of 4 still pays this again.
  */
-function applyFactionBonus(game, player, faction) {
-  game.log.add({
-    template: '{player} reaches 4 {faction} Influence: bonus!',
-    args: { player, faction },
-  })
+function applyFactionBonus(game, player, faction, opts = {}) {
+  if (!opts.reward) {
+    game.log.add({
+      template: '{player} reaches 4 {faction} Influence: bonus!',
+      args: { player, faction },
+    })
+  }
 
   switch (faction) {
     case 'emperor': {

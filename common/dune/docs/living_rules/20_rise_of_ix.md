@@ -123,13 +123,15 @@ Printed abilities that were only partly recorded before:
 
 - **Archduke Armand Ecaz — Coordination.** On your Reveal turn, if you have at least two Agents on Landsraad, City, or Spice Trade spaces (the green, purple, and yellow icons; they need not match each other), you may trash one of your cards in play. **Conscript:** you may acquire a card that costs 3 Persuasion or less. The official FAQ says the two Agents are required.
 - **Ilesa Ecaz — One Step Ahead.** At Round Start, set aside a card from your hand. At the start of your second turn this round, reveal it and return it to your hand. If you use it to send an Agent this turn: 1 spice if it has exactly one Agent icon, otherwise 1 Solari. "Otherwise" still requires that you sent the Agent with that card. If you do not use the card, you get nothing. If your first turn of the round is a Reveal turn, add the set-aside card to the revealed cards; you do not gain the spice or Solari. **Guild Contacts:** pay 1 Solari to gain a Foldspace card.
-- **Tessia Vernius — Careful Observation.** Her four rewards are one track, taken from top to bottom, one at a time. A reward is not tied to an influence number or to a particular faction. Whenever you reach 2 Influence on a faction track, you take the next reward. Which faction that was does not matter.
-  1. Discard a card to gain 1 spice. The discard is optional. If you do not discard, you do not gain the spice.
-  2. Gain the bonus from this token's Influence track.
-  3. Gain 1 Influence on this token's Influence track.
-  4. Gain the bonus from this token's Influence track, and gain 1 Influence on that track.
+- **Tessia Vernius — Careful Observation.** At game start, put a Snooper token at 2 Influence on each Influence track. Whenever you reach a Snooper, move it to the topmost uncovered reward on her leader and take that reward. The reward uses the track that Snooper came from. Once a Snooper has moved, dropping below 2 and climbing back does not take another reward.
+  1. You may discard a card to gain 1 spice. The Snooper still moves if you do not discard.
+  2. The 4-Influence reward from that Snooper's track: Emperor a Spy, Spacing Guild 3 Solari, Bene Gesserit an Intrigue card, Fremen 1 water.
+  3. Gain 1 Influence on that Snooper's track.
+  4. The 4-Influence reward from that track, and 1 Influence on that track.
 
-  **Duplicity:** lose 1 Influence with any Faction, then gain 1 Influence with a Faction where you have a Snooper token.
+  If a reward pays the 4-Influence reward and the same action also reaches 4 Influence, you receive that reward twice. Reaching 4 still awards the Alliance.
+
+  **Duplicity:** lose 1 Influence with any Faction, then gain 1 Influence with a Faction that still has a Snooper token on its track. If that gain reaches the Snooper, move it and take the reward.
 - **Viscount Hundro Moritani — Intelligence.** At the start of the game, look at the top two cards of the Intrigue deck. Keep one and put the other back on top. In Epic mode he does this after every player has drawn their starting Intrigue card. **Couriers:** pay 1 spice to move your Freighter once. This is a Freighter icon, not a dreadnought.
 - **Prince Rhombur Vernius — Heavy Lasgun Cannons.** Your dreadnoughts are worth 4 strength instead of 3. **Ixian Technology:** Acquire Tech, or use Tech Negotiation.
 - **"Princess" Yuna Moritani — Smuggling Operation.** You start with no water. Each time you gain Solari on your turn, gain 1 more. This applies to every Solari gain that turn, including Dividends. Solari from Slig Farmer adds only 1 extra Solari from this ability. **Final Delivery:** pay 7 Solari to gain 1 Influence of your choice, 1 troop, and 1 spice.

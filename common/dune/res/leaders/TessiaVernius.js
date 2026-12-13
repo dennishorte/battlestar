@@ -4,29 +4,23 @@ const deckEngine = require('../../systems/deckEngine.js')
 const factions = require('../../systems/factions.js')
 const constants = require('../constants.js')
 
-const SNOOPERS = {
-  J: 'emperor',
-  K: 'guild',
-  L: 'bene-gesserit',
-  M: 'fremen',
+const SNOOPER_REWARDS = [
+  'Discard a card for 1 Spice',
+  'Emperor: Spy. Guild: 3 Solari. Bene Gesserit: Intrigue. Fremen: Water',
+  '+1 Influence on that track',
+  'Emperor: Spy. Guild: 3 Solari. Bene Gesserit: Intrigue. Fremen: Water, and +1 Influence',
+]
+
+function boardFor(game, player) {
+  return game.state.snoopers && game.state.snoopers[player.name]
 }
 
-function rewardIndex(game, player) {
-  if (!game.state.tessiaRewards) {
-    game.state.tessiaRewards = {}
-  }
-  return game.state.tessiaRewards[player.name] || 0
-}
-
-function snooperFactions(game, player) {
-  const found = new Set()
-  for (const [postId, occupants] of Object.entries(game.state.spyPosts || {})) {
-    const names = Array.isArray(occupants) ? occupants : (occupants ? [occupants] : [])
-    if (names.includes(player.name) && SNOOPERS[postId]) {
-      found.add(SNOOPERS[postId])
-    }
-  }
-  return [...found]
+function payTrackReward(game, player, faction) {
+  game.log.add({
+    template: '{player}: Careful Observation — {faction} 4-Influence reward',
+    args: { player, faction },
+  })
+  factions.payFactionBonus(game, player, faction, { reward: true })
 }
 
 module.exports = {
@@ -35,19 +29,38 @@ module.exports = {
   compatibility: 'All',
   house: 'Vernius',
   startingEffect: null,
-  leaderAbility: 'Careful Observation\nThe four rewards are one track, taken from top to bottom, one at a time. They are not tied to an influence number or a faction.\nWhenever you reach 2 Influence on a faction track, take the next reward:\n· Discard a card → +1 Spice\n· Gain the bonus from this token\'s Influence track\n· +1 Influence on this token\'s Influence track\n· Gain the bonus from this token\'s Influence track and +1 Influence on that track',
-  signetRingAbility: 'Duplicity\nLose 1 Influence:\n· +1 Influence with a Faction where you have a Snooper token',
+  leaderAbility: 'Careful Observation\nGame Start: Put a Snooper token at 2 Influence on each Influence track.\nWhenever you reach a Snooper, move it to the topmost uncovered reward and take that reward:\n· You may discard a card for 1 Spice. The Snooper still moves.\n· Emperor: a Spy. Spacing Guild: 3 Solari. Bene Gesserit: an Intrigue card. Fremen: 1 Water\n· +1 Influence on that Snooper\'s track\n· That same reward, and +1 Influence on that track\nIf you receive that reward and reach 4 Influence in the same action, you receive it twice. Reaching 4 still awards the Alliance.',
+  signetRingAbility: 'Duplicity\nLose 1 Influence:\n· +1 Influence with a Faction that still has a Snooper token on its track',
+  snooperRewards: SNOOPER_REWARDS,
   complexity: 4,
 
+  onAssign(game, player) {
+    if (!game.state.snoopers) {
+      game.state.snoopers = {}
+    }
+    game.state.snoopers[player.name] = {
+      tracks: [...constants.FACTIONS],
+      claimed: [],
+    }
+  },
+
   onGainInfluence(game, player, faction, next, prev) {
-    if (!(prev < 2 && next >= 2)) {
+    const board = boardFor(game, player)
+    if (!board || !(prev < 2 && next >= 2) || !board.tracks.includes(faction)) {
       return
     }
-    const index = rewardIndex(game, player)
-    if (index >= 4) {
+    if (board.claimed.length >= SNOOPER_REWARDS.length) {
       return
     }
-    game.state.tessiaRewards[player.name] = index + 1
+
+    board.tracks = board.tracks.filter(id => id !== faction)
+    board.claimed.push(faction)
+    const index = board.claimed.length - 1
+
+    game.log.add({
+      template: '{player} moves the {faction} Snooper onto Careful Observation',
+      args: { player, faction },
+    })
 
     if (index === 0) {
       const hand = game.zones.byId(`${player.name}.hand`).cardlist()
@@ -77,24 +90,26 @@ module.exports = {
     }
 
     if (index === 1) {
-      factions.payFactionBonus(game, player, faction)
+      payTrackReward(game, player, faction)
     }
     if (index === 2) {
       factions.gainInfluence(game, player, faction, 1)
     }
     if (index === 3) {
-      // The payout is the reward. The extra influence is real, so a later
-      // step to 4 still pays the normal bonus and the alliance once.
-      if (player.getInfluence(faction) + 1 < 4) {
-        factions.payFactionBonus(game, player, faction)
-      }
+      // The reward pays the 4-influence bonus on its own. The extra influence
+      // is real, so landing on 4 pays that bonus a second time and awards the Alliance.
+      payTrackReward(game, player, faction)
       factions.gainInfluence(game, player, faction, 1)
     }
   },
 
   resolveSignetRing(game, player) {
+    const board = boardFor(game, player)
+    if (!board) {
+      return
+    }
     const canLose = constants.FACTIONS.filter(faction => player.getInfluence(faction) > 0)
-    const canGain = snooperFactions(game, player)
+    const canGain = board.tracks.filter(faction => constants.FACTIONS.includes(faction))
     if (canLose.length === 0 || canGain.length === 0) {
       return
     }

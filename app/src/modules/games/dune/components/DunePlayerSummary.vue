@@ -35,6 +35,7 @@
                         :leader="entry.leader"
                         :feyd-position="entry.feydPosition"
                         :jessica-flipped="entry.jessicaFlipped"
+                        :snoopers="entry.snoopers"
                         class="leader-chip" />
         <span v-else class="dim">—</span>
       </div>
@@ -275,6 +276,7 @@ export default {
           leader: this.game.state.leaders?.[player.name] || null,
           feydPosition: this.game.state.feydTrack?.[player.name] || null,
           jessicaFlipped: this.game.state.jessicaFlipped?.[player.name] || false,
+          snoopers: this.game.state.snoopers?.[player.name] || null,
           icons,
         }
       })
@@ -528,6 +530,14 @@ export default {
   font-size: .75em;
   border-radius: .2em;
   max-width: 100%;
+}
+
+.leader-cell :deep(.chip-main) {
+  min-width: 0;
+}
+
+.leader-cell :deep(.chip-subtitle) {
+  white-space: normal;
 }
 
 .leader-cell :deep(.chip-name) {

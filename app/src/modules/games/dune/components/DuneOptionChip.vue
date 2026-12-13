@@ -23,7 +23,7 @@
 
   <teleport to="body">
     <div v-if="showModal" class="dune-modal-backdrop" @click="showModal = false">
-      <div class="dune-modal" @click.stop>
+      <div class="dune-modal" :class="{ 'dune-modal-wide': isTessia }" @click.stop>
         <div class="modal-header" v-if="!card">
           <strong>{{ modalTitle }}</strong>
           <button class="modal-close" @click="showModal = false">&times;</button>
@@ -39,6 +39,12 @@
             <div v-if="isFeyd" class="field">
               <span class="label">Training Track:</span>
               <DuneFeydTrack :current-position="feydPosition || 'start'" />
+            </div>
+            <div v-if="isTessia" class="field">
+              <span class="label">Snoopers:</span>
+              <DuneTessiaSnoopers :rewards="tessiaRewards"
+                                  :claimed="tessiaClaimed"
+                                  :tracks="tessiaTracks" />
             </div>
             <template v-if="leaderBackSections.length">
               <div class="flip-divider">
@@ -83,6 +89,7 @@ import DuneAgentIcon from './DuneAgentIcon.vue'
 import DuneCard from './DuneCard.vue'
 import DuneFactionIcon from './DuneFactionIcon.vue'
 import DuneFeydTrack from './DuneFeydTrack.vue'
+import DuneTessiaSnoopers from './DuneTessiaSnoopers.vue'
 import { textLines, cardDetail, cardChipClass } from '../cardUtil.js'
 
 const factionIds = new Set(['emperor', 'guild', 'bene-gesserit', 'fremen'])
@@ -103,7 +110,11 @@ export default {
 
   inheritAttrs: false,
 
-  components: { DuneAgentIcon, DuneCard, DuneFactionIcon, DuneFeydTrack },
+  components: { DuneAgentIcon, DuneCard, DuneFactionIcon, DuneFeydTrack, DuneTessiaSnoopers },
+
+  inject: {
+    game: { default: null },
+  },
 
   props: {
     name: { type: String, required: true },
@@ -115,6 +126,7 @@ export default {
     detailText: { type: String, default: null },
     feydPosition: { type: String, default: null },
     jessicaFlipped: { type: Boolean, default: false },
+    snoopers: { type: Object, default: null },
   },
 
   data() {
@@ -167,6 +179,10 @@ export default {
       return this.leader?.name === 'Feyd-Rautha Harkonnen'
     },
 
+    isTessia() {
+      return this.leader?.name === 'Tessia Vernius'
+    },
+
     isJessica() {
       return this.leader?.name === 'Lady Jessica'
     },
@@ -185,7 +201,45 @@ export default {
       if (this.isFeyd && this.feydPosition) {
         lines.push(`Training: ${FEYD_NODE_LABELS[this.feydPosition] || this.feydPosition}`)
       }
+      lines.push(...this.tessiaRewardLines)
       return lines
+    },
+
+    tessiaRewardLines() {
+      if (!this.isTessia || !this.tessiaRewards.length) {
+        return []
+      }
+      return this.tessiaRewards.map((label, index) => {
+        const mark = index < this.tessiaClaimed.length ? '* ' : ''
+        return `${mark}${label}`
+      })
+    },
+
+    tessiaRewards() {
+      return this.leader?.snooperRewards || []
+    },
+
+    tessiaBoard() {
+      if (!this.isTessia) {
+        return null
+      }
+      if (this.snoopers) {
+        return this.snoopers
+      }
+      const leaders = this.game?.state?.leaders || {}
+      const owner = Object.keys(leaders).find(name => leaders[name]?.name === 'Tessia Vernius')
+      return (owner && this.game.state.snoopers?.[owner]) || null
+    },
+
+    tessiaClaimed() {
+      return this.tessiaBoard?.claimed || []
+    },
+
+    tessiaTracks() {
+      if (this.tessiaBoard?.tracks) {
+        return this.tessiaBoard.tracks
+      }
+      return ['emperor', 'guild', 'bene-gesserit', 'fremen']
     },
 
     spaceIcon() {
@@ -483,6 +537,10 @@ export default {
   min-width: 300px;
   max-width: 450px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, .3);
+}
+
+.dune-modal-wide {
+  max-width: 32rem;
 }
 
 .modal-header {
