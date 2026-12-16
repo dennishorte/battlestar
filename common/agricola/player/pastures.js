@@ -28,9 +28,21 @@ AgricolaPlayer.prototype.getStableSpaces = function() {
   return stables
 }
 
+AgricolaPlayer.prototype.getStablesInSupply = function() {
+  return res.constants.maxStables - this.getStableCount() - (this.removedStables || 0)
+}
+
+AgricolaPlayer.prototype.removeStablesFromSupply = function(count) {
+  const removed = Math.min(count, Math.max(0, this.getStablesInSupply()))
+  if (removed <= 0) {
+    return 0
+  }
+  this.removedStables = (this.removedStables || 0) + removed
+  return removed
+}
+
 AgricolaPlayer.prototype.canBuildStable = function(row, col) {
-  // Cannot exceed max stables (accounting for stables removed by Open Air Farmer)
-  if (this.getStableCount() >= res.constants.maxStables - (this.removedStables || 0)) {
+  if (this.getStablesInSupply() <= 0) {
     return false
   }
 

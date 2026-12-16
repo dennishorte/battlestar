@@ -9,6 +9,7 @@ const RESOURCE_ICONS = {
   sheep: '🐑',
   boar: '🐗',
   cattle: '🐄',
+  stable: '⌂',
 }
 
 const RESOURCE_ORDER = [
@@ -22,6 +23,7 @@ const RESOURCE_ORDER = [
   'sheep',
   'boar',
   'cattle',
+  'stable',
 ]
 
 const SPECIAL_COST_KEYS = new Set([

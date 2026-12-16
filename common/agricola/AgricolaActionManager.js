@@ -69,7 +69,8 @@ class AgricolaActionManager extends BaseActionManager {
   }
 
   _applyAnyResourceDiscount(player, cost, discount) {
-    const resources = Object.keys(cost).filter(r => (cost[r] || 0) > 0)
+    // A stable is an unused building piece, not a good a discount can replace.
+    const resources = Object.keys(cost).filter(r => r !== 'stable' && (cost[r] || 0) > 0)
     if (resources.length === 0 || discount <= 0) {
       return cost
     }

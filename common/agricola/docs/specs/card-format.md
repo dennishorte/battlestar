@@ -40,7 +40,7 @@ Almost every real card also has `number` (the printed card number; majors omit i
 
 `cost.wood`, `cost.clay`, `cost.reed`, `cost.stone`, `cost.food`, `cost.grain`, `cost.vegetables`, `cost.sheep`, `cost.boar`.
 
-Two costs are not a pile of goods. `cost.stable` is a number of stables. `cost.special` means the price is computed by `getSpecialCost` on that card.
+Two costs are not a pile of goods. `cost.stable` is how many unused stables to remove from the player's supply. It does not take a stable off the farmyard. `cost.special` means the price is computed by `getSpecialCost` on that card.
 
 `costAlternative` is another way to pay. Its keys are `costAlternative.wood`, `costAlternative.clay`, `costAlternative.reed`, `costAlternative.stone`, `costAlternative.food`, `costAlternative.grain`. `costAlternative.cookBoar` means the alternative is to cook a wild boar. `costAlternative2` is a third way to pay; the only key in use is `costAlternative2.stone`.
 

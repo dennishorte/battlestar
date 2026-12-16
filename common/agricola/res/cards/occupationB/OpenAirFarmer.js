@@ -1,5 +1,3 @@
-const MAX_STABLES = 4
-
 module.exports = {
   id: "open-air-farmer-b149",
   name: "Open Air Farmer",
@@ -9,7 +7,7 @@ module.exports = {
   players: "4+",
   text: "When you play this card, if you have at least 3 stables in your supply, remove 3 stables in your supply from play and build a pasture covering 2 farmyard spaces. You only need to pay a total of 2 wood for the fences.",
   onPlay(game, player) {
-    const stablesInSupply = MAX_STABLES - player.getStableCount() - (player.removedStables || 0)
+    const stablesInSupply = player.getStablesInSupply()
     if (stablesInSupply < 3 || player.wood < 2) {
       return
     }
@@ -43,8 +41,7 @@ module.exports = {
       // Build the pasture (bypass normal fence cost — already paid 2 wood)
       const built = player.buildPasture(selectedSpaces, { skipCost: true })
 
-      // Remove 3 stables from supply
-      player.removedStables = (player.removedStables || 0) + 3
+      player.removeStablesFromSupply(3)
 
       game.log.add({
         template: '{player} builds a pasture via {card} and removes 3 stables from supply',

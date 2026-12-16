@@ -29,6 +29,12 @@ describe('formatCardCost', () => {
     expect(formatCardCost(card, { style: 'verbose' })).toBe('2 wood or 2 clay or 2 stone')
   })
 
+  test('Market Stall shows the stable taken from supply', () => {
+    const card = { cost: { stable: 1 } }
+    expect(formatCardCost(card, { icons: true, style: 'compact' })).toBe('1⌂')
+    expect(formatCardCost(card, { style: 'verbose' })).toBe('1 stable')
+  })
+
   test('single cost is unchanged', () => {
     const card = { cost: { wood: 2, reed: 1 } }
     expect(formatCardCost(card, { icons: true, style: 'compact' })).toBe('2🪵 1🌿')

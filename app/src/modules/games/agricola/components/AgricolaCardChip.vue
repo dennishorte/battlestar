@@ -153,6 +153,7 @@ export default {
         sheep: '🐑',
         boar: '🐗',
         cattle: '🐄',
+        stable: '⌂',
       },
     }
   },

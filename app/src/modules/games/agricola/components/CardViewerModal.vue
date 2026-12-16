@@ -155,6 +155,7 @@ const RESOURCE_ICONS = {
   sheep: '🐑',
   boar: '🐗',
   cattle: '🐄',
+  stable: '⌂',
 }
 
 export default {

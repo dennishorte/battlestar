@@ -128,6 +128,11 @@ AgricolaPlayer.prototype.canAffordSingleCost = function(cost) {
         return false
       }
     }
+    else if (resource === 'stable') {
+      if (this.getStablesInSupply() < amount) {
+        return false
+      }
+    }
     else if ((this[resource] || 0) < amount) {
       return false
     }
@@ -152,7 +157,8 @@ AgricolaPlayer.prototype._canAffordWithBuildingResourceDiscount = function(cost,
 }
 
 AgricolaPlayer.prototype._canAffordWithAnyResourceDiscount = function(cost, discount) {
-  const resources = Object.keys(cost).filter(r => (cost[r] || 0) > 0)
+  // A stable is an unused building piece, not a good a discount can replace.
+  const resources = Object.keys(cost).filter(r => r !== 'stable' && (cost[r] || 0) > 0)
   if (resources.length === 0 || discount <= 0) {
     return this.canAffordSingleCost(cost)
   }
@@ -686,12 +692,28 @@ AgricolaPlayer.prototype.payCardCost = function(cardId, chosenCost) {
   const cost = chosenCost || this.getCardCost(card)
   const animalCost = {}
   const resourceCost = {}
+  let stableCost = 0
   for (const [resource, amount] of Object.entries(cost)) {
     if (resource === 'sheep' || resource === 'boar' || resource === 'cattle') {
       animalCost[resource] = amount
     }
+    else if (resource === 'stable') {
+      stableCost = amount
+    }
     else {
       resourceCost[resource] = amount
+    }
+  }
+
+  if (stableCost > 0) {
+    const removed = this.removeStablesFromSupply(stableCost)
+    if (removed > 0) {
+      this.log.indent()
+      this.log.add({
+        template: 'removed {resource_stable} from supply',
+        args: { resource_stable: { amount: removed, type: 'stable' } },
+      })
+      this.log.outdent()
     }
   }
 
