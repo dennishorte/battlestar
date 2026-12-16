@@ -4,6 +4,16 @@ const t = require('../testutil')
 const { previewReveal } = require('../dune.js')
 const constants = require('../res/constants.js')
 
+function giveTile(game, defId) {
+  game.testSetBreakpoint('initialization-complete', (g) => {
+    const tile = t.removeTechTile(g, defId)
+    if (!g.state.ownedTech.dennis) {
+      g.state.ownedTech.dennis = []
+    }
+    g.state.ownedTech.dennis.push(tile)
+  })
+}
+
 describe('previewReveal', () => {
 
   test('sums base reveal persuasion and swords from plain cards', () => {
@@ -20,6 +30,124 @@ describe('previewReveal', () => {
     expect(preview.totals.persuasion).toBe(2)
     expect(preview.totals.swords).toBe(1)
     expect(preview.pending).toEqual([])
+  })
+
+  test('Minimic Film adds +1 persuasion', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      dennis: { handExact: ['Dagger', 'Convincing Argument'] },
+    })
+    giveTile(game, 'minimic-film')
+    game.run()
+
+    const dennis = game.players.byName('dennis')
+    const preview = previewReveal(game, dennis)
+
+    // Convincing Argument is 2. Dagger is 0. The tile adds 1.
+    expect(preview.totals.persuasion).toBe(3)
+    expect(preview.resolved).toContainEqual({
+      source: 'Minimic Film',
+      description: '+1 Persuasion',
+    })
+  })
+
+  test('Artillery adds a sword for each card that already has one', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      dennis: { handExact: ['Dagger', 'Rebel Supplier'] },
+      conflict: { deployedTroops: { dennis: 1 } },
+    })
+    giveTile(game, 'artillery')
+    game.run()
+
+    const dennis = game.players.byName('dennis')
+    const preview = previewReveal(game, dennis)
+
+    // Each card is 1 sword. Artillery adds 1 per such card. One troop is 2 strength.
+    expect(preview.totals.swords).toBe(4)
+    expect(preview.strength).toBe(6)
+    expect(preview.resolved).toContainEqual({ source: 'Artillery', description: '+2 Swords' })
+  })
+
+  test('Artillery adds nothing when no card has a sword', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      dennis: { handExact: ['Reconnaissance'] },
+      conflict: { deployedTroops: { dennis: 1 } },
+    })
+    giveTile(game, 'artillery')
+    game.run()
+
+    const preview = previewReveal(game, game.players.byName('dennis'))
+    expect(preview.totals.swords).toBe(0)
+    expect(preview.strength).toBe(2)
+    expect(preview.resolved.some(entry => entry.source === 'Artillery')).toBe(false)
+  })
+
+  test('Restricted Ordinance adds 4 swords with a High Council seat', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      dennis: { hasHighCouncil: true, handExact: ['Reconnaissance'] },
+      conflict: { deployedTroops: { dennis: 1 } },
+    })
+    giveTile(game, 'restricted-ordinance')
+    game.run()
+
+    const preview = previewReveal(game, game.players.byName('dennis'))
+    expect(preview.totals.swords).toBe(4)
+    expect(preview.strength).toBe(6)
+    expect(preview.resolved).toContainEqual({
+      source: 'Restricted Ordinance',
+      description: '+4 Swords',
+    })
+  })
+
+  test('Restricted Ordinance adds nothing without a High Council seat', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      dennis: { handExact: ['Reconnaissance'] },
+      conflict: { deployedTroops: { dennis: 1 } },
+    })
+    giveTile(game, 'restricted-ordinance')
+    game.run()
+
+    const preview = previewReveal(game, game.players.byName('dennis'))
+    expect(preview.totals.swords).toBe(0)
+    expect(preview.resolved.some(entry => entry.source === 'Restricted Ordinance')).toBe(false)
+  })
+
+  test('Disposal Facility is a choice once reveal persuasion reaches 6', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      dennis: {
+        hasHighCouncil: true,
+        handExact: ['Reconnaissance', 'Convincing Argument', 'Convincing Argument'],
+      },
+    })
+    giveTile(game, 'disposal-facility')
+    game.run()
+
+    const preview = previewReveal(game, game.players.byName('dennis'))
+    // Reconnaissance 1 + two Convincing Arguments 4 + High Council 2.
+    expect(preview.pending).toContainEqual({
+      source: 'Disposal Facility',
+      text: 'You may trash a card in play',
+    })
+  })
+
+  test('Disposal Facility stays quiet below 6 persuasion', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      dennis: {
+        hasHighCouncil: true,
+        handExact: ['Reconnaissance', 'Convincing Argument'],
+      },
+    })
+    giveTile(game, 'disposal-facility')
+    game.run()
+
+    const preview = previewReveal(game, game.players.byName('dennis'))
+    expect(preview.pending.some(entry => entry.source === 'Disposal Facility')).toBe(false)
   })
 
   test('High Council seat adds +2 persuasion', () => {

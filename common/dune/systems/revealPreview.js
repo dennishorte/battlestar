@@ -14,7 +14,8 @@ const FACTION_LABELS = {
  * Build a "what would happen if I revealed now" summary for a player. Pure
  * read-only — does not touch game state. Returns aggregated totals for the
  * deterministic part (base card stats, met-condition effects, High Council
- * seat bonus) plus two lists: `resolved` for tooltip breakdowns and `pending`
+ * seat bonus, and the Rise of Ix reveal tiles) plus two lists: `resolved`
+ * for tooltip breakdowns and `pending`
  * for effects that need a player choice or can't be parsed.
  *
  * Card-level extension: a card whose reveal logic lives in a `revealEffect`
@@ -29,6 +30,13 @@ function previewReveal(game, player) {
   const totals = emptyTotals()
   const resolved = []
   const pending = []
+  // Printed swords only. Artillery counts these, matching revealAdjustments,
+  // which runs before ability swords are applied.
+  let swordCards = 0
+  // Persuasion summed the same way the reveal turn does before it asks
+  // Disposal Facility. Ability and leader persuasion are added to the
+  // counter separately and do not count toward that check.
+  let bundlePersuasion = 0
 
   for (const card of handCards) {
     const def = defOf(card)
@@ -36,10 +44,12 @@ function previewReveal(game, player) {
     const s = def.revealSwords || 0
     if (p) {
       totals.persuasion += p
+      bundlePersuasion += p
       resolved.push({ source: def.name, description: `+${p} Persuasion` })
     }
     if (s) {
       totals.swords += s
+      swordCards += 1
       resolved.push({ source: def.name, description: `+${s} Sword${s === 1 ? '' : 's'}` })
     }
   }
@@ -77,6 +87,7 @@ function previewReveal(game, player) {
 
   if (player.hasHighCouncil) {
     totals.persuasion += 2
+    bundlePersuasion += 2
     resolved.push({ source: 'High Council', description: '+2 Persuasion' })
   }
 
@@ -84,7 +95,19 @@ function previewReveal(game, player) {
   for (const space of boardSpaces.revealPersuasionSpaces(game, player.name)) {
     const bonus = space.effects.find(effect => effect.type === 'reveal-persuasion')
     totals.persuasion += bonus.amount
+    bundlePersuasion += bonus.amount
     resolved.push({ source: space.name, description: `+${bonus.amount} Persuasion` })
+  }
+
+  // Same bonuses tech.revealAdjustments and offerDisposal apply on the
+  // reveal turn. Those functions also write a log line or ask a question,
+  // so the preview checks ownership itself.
+  const tech = require('./tech.js')
+  const ix = Boolean(game.settings?.useRiseOfIx)
+  if (ix && tech.owns(game, player, 'minimic-film')) {
+    totals.persuasion += 1
+    bundlePersuasion += 1
+    resolved.push({ source: 'Minimic Film', description: '+1 Persuasion' })
   }
 
   const units = require('./units.js')
@@ -94,22 +117,53 @@ function previewReveal(game, player) {
   const totalDeployedSandworms = baseDeployedSandworms
   const dreadnoughts = player.dreadnoughtsInConflict || 0
   const hasUnits = (totalDeployedTroops + totalDeployedSandworms + dreadnoughts) > 0
-  const strength = hasUnits
-    ? totals.swords * constants.SWORD_STRENGTH
+  const combatStrength = (swords) => hasUnits
+    ? swords * constants.SWORD_STRENGTH
       + totalDeployedTroops * constants.TROOP_STRENGTH
       + totalDeployedSandworms * constants.SANDWORM_STRENGTH
       + units.dreadnoughtStrength(game, player)
     : 0
 
+  // Leader reveal hooks run before Artillery and Restricted Ordinance are
+  // folded into combat strength, so they see the earlier total.
+  const leaderStrength = combatStrength(totals.swords)
+
+  if (ix && tech.owns(game, player, 'artillery') && swordCards > 0) {
+    totals.swords += swordCards
+    resolved.push({
+      source: 'Artillery',
+      description: `+${swordCards} Sword${swordCards === 1 ? '' : 's'}`,
+    })
+  }
+
+  if (ix && tech.owns(game, player, 'restricted-ordinance') && player.hasHighCouncil) {
+    totals.swords += 4
+    resolved.push({ source: 'Restricted Ordinance', description: '+4 Swords' })
+  }
+
+  if (ix && tech.owns(game, player, 'disposal-facility') && bundlePersuasion >= 6) {
+    const played = game.zones.byId(`${player.name}.played`)
+    const revealed = game.zones.byId(`${player.name}.revealed`)
+    const inPlay = handCards.length
+      + (played ? played.cardlist().length : 0)
+      + (revealed ? revealed.cardlist().length : 0)
+    if (inPlay > 0) {
+      pending.push({ source: 'Disposal Facility', text: 'You may trash a card in play' })
+    }
+  }
+
+  const strength = combatStrength(totals.swords)
+
   // Leader-level extension: a leader whose onRevealTurn depends on the
-  // final strength/hand state (e.g. Gurney Halleck's threshold check) can
-  // opt in with a `previewOnRevealTurn(game, player, ctx) => deltas` sibling.
-  // Without one, a leader with an onRevealTurn hook shows up in `pending`
-  // since its effect can't be predicted here.
+  // strength/hand state (e.g. Gurney Halleck's threshold check) can opt in
+  // with a `previewOnRevealTurn(game, player, ctx) => deltas` sibling.
+  // The strength passed here is the pre-tile total, because that hook runs
+  // before Artillery and Restricted Ordinance are added. Without a preview
+  // hook, a leader with onRevealTurn shows up in `pending`.
   const leaders = require('./leaders.js')
   const leaderDef = leaders.getLeader(game, player)
   if (leaderDef && typeof leaderDef.previewOnRevealTurn === 'function') {
-    const result = leaderDef.previewOnRevealTurn(game, player, { strength, hasUnits, handCards }) || {}
+    const result = leaderDef.previewOnRevealTurn(game, player, { strength: leaderStrength, hasUnits, handCards }) || {}
     const { pending: residual, ...deltas } = result
     mergeDeltas(totals, deltas, leaderDef.name, resolved)
     if (residual) {
