@@ -90,11 +90,12 @@ TestUtil.fixture = function(options = {}) {
   const game = DuneFactory({
     game: 'Dune Imperium: Uprising',
     // Current rules. Placed before ...options so a test can pass an older
-    // version and keep that rules set. Version 9 does not offer a freighter
+    // version and keep that rules set. Version 10 offers usable Tech tiles
+    // beside each decision on your turn. Version 9 does not offer a freighter
     // recall from the starting space. Version 8 uses one tech pile and
     // three face-up tiles. Version 7 takes shipping rewards from the
     // highest space down.
-    version: 9,
+    version: 10,
     name: options.name || 'test_game',
     seed: options.seed || 'test_seed',
     players: activePlayers,
@@ -648,6 +649,26 @@ TestUtil.playPlot = function(game, cardIdOrName) {
     actor: selector.actor,
     title: selector.title,
     selection: { action: 'play-plot', cardId: plot.cardId },
+  })
+}
+
+/**
+ * Use a Tech tile from the side channel on the open decision.
+ * The tile is not one of the listed choices.
+ */
+TestUtil.useTech = function(game, techIdOrTitle) {
+  const request = game.waiting
+  const selector = request.selectors[0]
+  const techs = selector.techActions || []
+  const tech = techs.find(entry => entry.id === techIdOrTitle || entry.title === techIdOrTitle)
+  if (!tech) {
+    const names = techs.map(entry => entry.title).join(', ') || '(none)'
+    throw new Error(`No usable tech "${techIdOrTitle}" on "${selector.title}". Offered: ${names}`)
+  }
+  return game.respondToInputRequest({
+    actor: selector.actor,
+    title: selector.title,
+    selection: { action: 'use-tech', techId: tech.id },
   })
 }
 

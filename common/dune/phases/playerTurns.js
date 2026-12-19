@@ -126,7 +126,7 @@ function playerTurnsPhase(game) {
         player.availableAgents > 0 || listPlayableAgentCards(game, player).length > 0
       )
 
-      if (usesPlotAnytime(game) && !canAskTurn() && hasLegalPlots(game, player, 'start')) {
+      if (usesPlotAnytime(game) && !canAskTurn() && (hasLegalPlots(game, player, 'start') || hasLegalTech(game, player))) {
         const paused = game.actions.choose(player, [
           game.actions.option({ id: 'continue', title: 'Continue' }),
         ], {
@@ -220,7 +220,7 @@ function agentTurn(game, player, card) {
   // solari or influence card played here can open a space that was closed.
   const liveSpaces = () => getBoardSpaces(game).filter(space => canSendAgentTo(game, player, card, space))
 
-  if (liveSpaces().length === 0 && !hasLegalPlots(game, player, 'turn')) {
+  if (liveSpaces().length === 0 && !hasLegalPlots(game, player, 'turn') && !hasLegalTech(game, player)) {
     game.log.add({ template: 'No valid board spaces', event: 'memo' })
     game.log.outdent()
     return
@@ -596,7 +596,8 @@ function acquireOneCard(game, player, opts = {}) {
       const budget = useSolari ? player.solari : player.getCounter('persuasion')
       const cards = budget > 0 ? getAcquirableCards(game, player, budget) : []
       const plots = legalPlotActions(game, player, { window: 'turn' })
-      if (cards.length === 0 && !nukeAvailable && plots.length === 0) {
+      const techs = require('../systems/tech.js').legalTechActions(game, player)
+      if (cards.length === 0 && !nukeAvailable && plots.length === 0 && techs.length === 0) {
         return []
       }
       const options = [game.actions.option({ id: '__pass__', title: 'Pass' })]
@@ -942,7 +943,7 @@ function deployUnits(game, player, opts = {}) {
   const optionsNow = () => dreadnoughts.listAgentDeployOptions(game, player, opts)
   const nothingToDeploy = () => optionsNow().every(option => option.troops === 0 && option.ships === 0)
 
-  if (nothingToDeploy() && !hasLegalPlots(game, player, 'turn')) {
+  if (nothingToDeploy() && !hasLegalPlots(game, player, 'turn') && !hasLegalTech(game, player)) {
     return
   }
 
@@ -2178,6 +2179,10 @@ function hasLegalPlots(game, player, window) {
   return legalPlotActions(game, player, { window }).length > 0
 }
 
+function hasLegalTech(game, player) {
+  return require('../systems/tech.js').hasLegalTech(game, player)
+}
+
 /**
  * After an intrigue draw, stop when this player can play a Plot before the
  * rest of the current resolution. Skipped while a Plot is already resolving
@@ -2188,7 +2193,7 @@ function maybePlotDrawPause(game, player) {
   if ((game.state.plotPlayDepth || 0) > 0) {
     return
   }
-  if (!hasLegalPlots(game, player, 'turn')) {
+  if (!hasLegalPlots(game, player, 'turn') && !hasLegalTech(game, player)) {
     return
   }
   game.actions.choose(player, [

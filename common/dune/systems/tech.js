@@ -340,6 +340,25 @@ function useSonicSnoopers(game, player, tile) {
   }
 }
 
+// Version 10 offers these beside each decision on your turn, the same way
+// Plot cards are offered. Older games still ask once at the start of the turn.
+function usesTechAnytime(game) {
+  return (game.settings?.version || 1) >= 10
+}
+
+function onTechTurn(game, player) {
+  if (!usesTechAnytime(game) || !game.settings?.useRiseOfIx) {
+    return false
+  }
+  if (game.state.phase !== 'player-turns') {
+    return false
+  }
+  if ((game.state.techUseDepth || 0) > 0) {
+    return false
+  }
+  return game.state.currentTurnPlayer === player.name
+}
+
 function turnAbilityOptions(game, player) {
   const options = []
   const hand = game.zones.byId(`${player.name}.hand`).cardlist()
@@ -441,12 +460,49 @@ function turnAbilityOptions(game, player) {
   return options
 }
 
+function legalTechActions(game, player) {
+  if (!onTechTurn(game, player)) {
+    return []
+  }
+  return turnAbilityOptions(game, player).map(option => ({
+    id: option.id,
+    title: option.title,
+  }))
+}
+
+function hasLegalTech(game, player) {
+  return legalTechActions(game, player).length > 0
+}
+
+/**
+ * Use one tech ability from the side channel. The ability is skipped when it
+ * is no longer legal. techUseDepth stops nested questions of that ability
+ * from offering the same tiles again.
+ */
+function useTechAction(game, player, techId) {
+  if (!onTechTurn(game, player)) {
+    return
+  }
+  const option = turnAbilityOptions(game, player).find(entry => entry.id === techId)
+  if (!option) {
+    return
+  }
+  game.state.techUseDepth = (game.state.techUseDepth || 0) + 1
+  try {
+    option.run()
+  }
+  finally {
+    game.state.techUseDepth -= 1
+  }
+}
+
 /**
  * Flip tiles and untimed tiles, at the start of one of your turns.
  * Asking stops when the player passes or nothing is left to use.
+ * Version 10 uses the side channel instead.
  */
 function offerTurnAbilities(game, player) {
-  if (!game.settings?.useRiseOfIx) {
+  if (!game.settings?.useRiseOfIx || usesTechAnytime(game)) {
     return
   }
   while (true) {
@@ -561,6 +617,10 @@ module.exports = {
   revealAdjustments,
   offerDisposal,
   offerTurnAbilities,
+  usesTechAnytime,
+  legalTechActions,
+  hasLegalTech,
+  useTechAction,
   applyRoundStart,
   applyEndgame,
   applyWinConflict,

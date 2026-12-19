@@ -20,6 +20,13 @@
               <button type="button" class="plot-play" @click="playPlot(plot)">Play</button>
             </div>
           </div>
+          <div v-if="techStrip.length" class="plot-strip">
+            <div class="plot-strip-label">Use a tech tile</div>
+            <div v-for="tech in techStrip" :key="tech.id" class="plot-strip-row">
+              <DuneOptionChip :name="tech.title" :card="tech.card" />
+              <button type="button" class="plot-play" @click="useTech(tech)">Use</button>
+            </div>
+          </div>
           <WaitingPanel />
         </div>
 
@@ -177,6 +184,25 @@ export default {
         card: zone.cardlist().find(c => c.id === action.cardId) || null,
       })).filter(plot => plot.card)
     },
+
+    techStrip() {
+      const me = this.game.players.byName(this.actor.name)
+      if (!me) {
+        return []
+      }
+      const waiting = this.game.getWaiting(me)
+      if (!waiting || waiting.actor !== me.name || !waiting.techActions) {
+        return []
+      }
+      const owned = this.game.state.ownedTech?.[me.name] || []
+      return waiting.techActions.map(action => {
+        const tile = owned.find(entry => (entry.definition?.defId || entry.definition?.id) === action.id)
+        return {
+          ...action,
+          card: tile || null,
+        }
+      })
+    },
   },
 
   methods: {
@@ -194,6 +220,19 @@ export default {
         actor: waiting.actor,
         title: waiting.title,
         selection: { action: 'play-plot', cardId: plot.cardId },
+      })
+    },
+
+    useTech(tech) {
+      const me = this.game.players.byName(this.actor.name)
+      const waiting = me && this.game.getWaiting(me)
+      if (!waiting) {
+        return
+      }
+      this.$store.dispatch('game/submitAction', {
+        actor: waiting.actor,
+        title: waiting.title,
+        selection: { action: 'use-tech', techId: tech.id },
       })
     },
   },

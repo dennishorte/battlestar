@@ -124,7 +124,9 @@ describe('Rise of Ix tech tiles', () => {
     giveTile(game, 'dennis', 'training-drones')
     game.run()
 
-    t.choose(game, 'Training Drones: +1 Troop')
+    expect(t.currentChoices(game)).not.toContain('Training Drones: +1 Troop')
+    expect(game.waiting.selectors[0].title).toBe('Choose Turn')
+    t.useTech(game, 'training-drones')
 
     const dennis = game.players.byName('dennis')
     expect(dennis.troopsInGarrison).toBe(4)
@@ -144,7 +146,7 @@ describe('Rise of Ix tech tiles', () => {
     giveTile(game, 'dennis', 'flagship')
     game.run()
 
-    t.choose(game, 'Flagship: pay 4 Solari for 3 Troops')
+    t.useTech(game, 'flagship')
 
     const dennis = game.players.byName('dennis')
     expect(dennis.solari).toBe(0)
@@ -158,7 +160,7 @@ describe('Rise of Ix tech tiles', () => {
     giveTile(game, 'dennis', 'holoprojectors')
     game.run()
 
-    t.choose(game, 'Holoprojectors: discard a card to draw a card')
+    t.useTech(game, 'holoprojectors')
     t.choose(game, 'Diplomacy')
 
     const hand = game.zones.byId('dennis.hand').cardlist().map(card => card.name)
@@ -177,9 +179,27 @@ describe('Rise of Ix tech tiles', () => {
     giveTile(game, 'dennis', 'invasion-ships')
     game.run()
 
-    t.choose(game, 'Invasion Ships: discard a card to ignore enemy Agents')
+    t.useTech(game, 'invasion-ships')
     t.choose(game, 'Diplomacy')
     t.choose(game, 'Agent Turn.Dagger')
+
+    expect(game.state.boardSpaces['tech-negotiation']).toEqual(expect.arrayContaining(['micah', 'dennis']))
+  })
+
+  test('Invasion Ships can be used after the agent card is chosen', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      dennis: { solari: 3, handExact: ['Dagger', 'Diplomacy'] },
+      boardSpaces: { 'tech-negotiation': ['micah'] },
+    })
+    giveTile(game, 'dennis', 'invasion-ships')
+    game.run()
+
+    t.choose(game, 'Agent Turn.Dagger')
+    expect(t.currentChoices(game)).not.toContain('Tech Negotiation')
+    t.useTech(game, 'invasion-ships')
+    t.choose(game, 'Diplomacy')
+    t.choose(game, 'Tech Negotiation')
 
     expect(game.state.boardSpaces['tech-negotiation']).toEqual(expect.arrayContaining(['micah', 'dennis']))
   })
@@ -203,7 +223,7 @@ describe('Rise of Ix tech tiles', () => {
     giveTile(game, 'dennis', 'spy-satellites')
     game.run()
 
-    t.choose(game, 'Spy Satellites: pay 3 Spice for 1 Victory Point')
+    t.useTech(game, 'spy-satellites')
 
     const dennis = game.players.byName('dennis')
     expect(dennis.spice).toBe(0)
@@ -217,7 +237,7 @@ describe('Rise of Ix tech tiles', () => {
     giveTile(game, 'dennis', 'sonic-snoopers')
     game.run()
 
-    t.choose(game, 'Sonic Snoopers: reorder Intrigue cards')
+    t.useTech(game, 'sonic-snoopers')
     t.choose(game, 'Bribery')
     // The replacement intrigue can be a Plot, which pauses before the turn goes on.
     if (t.currentChoices(game).includes('Continue')) {
@@ -311,5 +331,15 @@ describe('Rise of Ix tech tiles', () => {
     expect(game.gameOver).toBe(true)
     // Emperor is 2, so the other three factions pay.
     expect(game.players.byName('dennis').vp).toBe(13)
+  })
+
+  test('version 9 still asks to use a Tech tile at the start of the turn', () => {
+    const game = t.fixture({ useRiseOfIx: true, version: 9 })
+    giveTile(game, 'dennis', 'training-drones')
+    game.run()
+
+    expect(game.waiting.selectors[0].title).toBe('Use a Tech tile?')
+    expect(t.currentChoices(game)).toContain('Training Drones: +1 Troop')
+    expect(game.waiting.selectors[0].techActions).toBeUndefined()
   })
 })

@@ -72,13 +72,15 @@ function DuneFactory(settings, viewerName) {
 function factoryFromLobby(lobby) {
   return DuneFactory({
     game: 'Dune Imperium: Uprising',
+    // Version 10 offers usable Tech tiles beside each decision on your turn.
+    // Older games still ask once at the start of the turn.
     // Version 9 does not offer a freighter recall from the starting space.
     // Older games still ask, so a stored answer still matches its prompt.
     // Version 8 deals tech into one pile instead of the printed three stacks.
     // Buying a tile draws the next one from that pile. Older games keep the
     // three stacks, so a stored answer still matches the tiles that were offered.
     // Version 7 takes shipping rewards from the highest space down.
-    version: 9,
+    version: 10,
     name: lobby.name,
     players: lobby.users,
     seed: lobby.seed,
