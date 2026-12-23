@@ -372,7 +372,7 @@ describe('previewReveal', () => {
     expect(previewReveal(rich, rich.players.byName('dennis')).pending.length).toBe(1)
   })
 
-  test('Negotiated Withdrawal: pending only with 3+ deployed troops', () => {
+  test('Negotiated Withdrawal: pending only with 3+ retreatable units', () => {
     const few = t.fixture({ useRiseOfIx: true })
     t.setBoard(few, {
       dennis: { handExact: ['Negotiated Withdrawal', 'Dagger'] },

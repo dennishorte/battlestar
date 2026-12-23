@@ -78,6 +78,7 @@ function playerTurnsPhase(game) {
         acquireToHand: false,
         acquireToTopOfDeck: false,
         unitsDeployedThisTurn: 0,
+        troopsDeployedThisTurn: 0,
         distractionArmed: false,
         distractionFired: false,
         diversionArmed: false,
@@ -422,6 +423,8 @@ function agentTurn(game, player, card) {
   else if (game.state.turnTracking?.recruitToConflict) {
     deployUnits(game, player, { recruitedOnly: true })
   }
+
+  offerDesertAmbushRetreats(game, player)
 
   game.log.outdent()
 }
@@ -947,37 +950,79 @@ function deployUnits(game, player, opts = {}) {
     return
   }
 
-  const picked = dreadnoughts.chooseDeployment(game, player, optionsNow, {
+  dreadnoughts.chooseDeployment(game, player, optionsNow, {
     window: 'turn',
     continueWhenEmpty: true,
   })
+}
 
-  // Desert Ambush: force enemy retreat per troop deployed
-  if (picked && picked.troops > 0 && game.state.turnTracking?.forceRetreatOnDeploy) {
-    for (let i = 0; i < picked.troops; i++) {
-      const opponents = game.players.all().filter(p =>
-        p.name !== player.name && (game.state.conflict.deployedTroops[p.name] || 0) > 0
-      )
-      if (opponents.length > 0) {
-        const targetChoices = [
-          game.actions.option({ id: 'pass', title: 'Pass' }),
-          ...opponents.map(p => game.actions.playerOption(p)),
-        ]
-        const [targetChoice] = game.actions.choose(player, targetChoices, {
-          title: 'Force an enemy troop to retreat?',
-        })
-        const targetId = targetChoice.id
-        if (targetId !== 'pass') {
-          const target = game.players.byName(targetId)
-          deploy.retreatTroops(game, target, 1, { silent: true })
-          game.log.add({
-            template: '{player} forces {target} to retreat 1 troop',
-            args: { player, target },
-          })
-        }
-      }
+/**
+ * Desert Ambush: for each troop deployed this turn, the player may force
+ * one enemy unit to retreat. Troops and dreadnoughts can retreat; sandworms
+ * cannot, because they never enter a garrison.
+ */
+function offerDesertAmbushRetreats(game, player) {
+  if (!game.state.turnTracking?.forceRetreatOnDeploy) {
+    return
+  }
+  const troopsDeployed = game.state.turnTracking.troopsDeployedThisTurn || 0
+  if (troopsDeployed <= 0) {
+    return
+  }
+
+  const units = require('../systems/units.js')
+  for (let i = 0; i < troopsDeployed; i++) {
+    const opponents = game.players.all().filter(p =>
+      p.name !== player.name && units.retreatableCount(game, p) > 0
+    )
+    if (opponents.length === 0) {
+      return
+    }
+
+    const targetChoices = [
+      game.actions.option({ id: 'pass', title: 'Pass' }),
+      ...opponents.map(p => game.actions.playerOption(p)),
+    ]
+    const [targetChoice] = game.actions.choose(player, targetChoices, {
+      title: 'Force an enemy unit to retreat?',
+    })
+    if (targetChoice.id === 'pass') {
+      continue
+    }
+
+    const target = game.players.byName(targetChoice.id)
+    const kind = chooseRetreatKind(game, player, target)
+    if (kind === 'dreadnought') {
+      deploy.retreatDreadnoughts(game, target, 1, { silent: true })
+      game.log.add({
+        template: '{player} forces {target} to retreat 1 dreadnought',
+        args: { player, target },
+      })
+    }
+    else {
+      deploy.retreatTroops(game, target, 1, { silent: true })
+      game.log.add({
+        template: '{player} forces {target} to retreat 1 troop',
+        args: { player, target },
+      })
     }
   }
+}
+
+function chooseRetreatKind(game, chooser, owner) {
+  const troops = game.state.conflict.deployedTroops[owner.name] || 0
+  const ships = owner.dreadnoughtsInConflict || 0
+  if (troops > 0 && ships > 0) {
+    const [choice] = game.actions.choose(chooser, [
+      game.actions.option({ id: 'troop', title: 'Retreat a troop' }),
+      game.actions.option({ id: 'dreadnought', title: 'Retreat a dreadnought' }),
+    ], { title: `Which of ${owner.name}'s units retreats?` })
+    return choice.id
+  }
+  if (ships > 0) {
+    return 'dreadnought'
+  }
+  return 'troop'
 }
 
 /**
@@ -1959,7 +2004,7 @@ function checkCondition(game, player, condition, card) {
       return player.getCounter('persuasion') >= condition.amount
 
     case 'has-garrison':
-      return player.troopsInGarrison >= condition.amount
+      return require('../systems/units.js').garrisonedCount(player) >= condition.amount
 
     case 'has-spies-on-board': {
       let count = 0

@@ -138,6 +138,7 @@ describe('Rise of Ix cards that still needed a played game', () => {
 
     expect(game.state.conflict.deployedTroops.dennis).toBe(1)
     expect(game.state.conflict.deployedTroops.micah).toBe(1)
+    expect(game.players.byName('micah').troopsInGarrison).toBe(4)
   })
 
   test('Esmar Tuek pays a spice for Bene Gesserit influence and a card', () => {

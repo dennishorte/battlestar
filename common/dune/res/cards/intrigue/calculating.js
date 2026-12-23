@@ -21,13 +21,7 @@ module.exports = {
   plotText: "For each type of unit you have in the Conflict: +1 Solari",
 
   plotEffect(game, player) {
-    let types = 0
-    if ((game.state.conflict.deployedTroops[player.name] || 0) > 0) {
-      types++
-    }
-    if ((game.state.conflict.deployedSandworms[player.name] || 0) > 0) {
-      types++
-    }
+    const types = require('../../../systems/units.js').typesInConflict(game, player)
     if (types > 0) {
       player.incrementCounter('solari', types, { silent: true })
       game.log.add({

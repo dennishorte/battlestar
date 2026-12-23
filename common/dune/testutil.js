@@ -321,6 +321,28 @@ TestUtil.setBoard = function(game, state) {
       }
     }
 
+    // Dreadnoughts in the conflict are player counters, not conflict maps.
+    // Apply after round start so a test can put a ship in the fight.
+    for (const playerName of ['dennis', 'micah', 'scott', 'eliya']) {
+      const ps = state[playerName]
+      if (!ps) {
+        continue
+      }
+      const player = game.players.byName(playerName)
+      if (!player) {
+        continue
+      }
+      if (ps.dreadnoughtsInSupply !== undefined) {
+        player.setCounter('dreadnoughtsInSupply', ps.dreadnoughtsInSupply, { silent: true })
+      }
+      if (ps.dreadnoughtsInGarrison !== undefined) {
+        player.setCounter('dreadnoughtsInGarrison', ps.dreadnoughtsInGarrison, { silent: true })
+      }
+      if (ps.dreadnoughtsInConflict !== undefined) {
+        player.setCounter('dreadnoughtsInConflict', ps.dreadnoughtsInConflict, { silent: true })
+      }
+    }
+
     // roundStart wipes deployedTroops/deployedSandworms — apply after.
     if (state.conflict) {
       const c = state.conflict
@@ -452,6 +474,18 @@ function applyPlayerState(game, name, state) {
   }
   if (state.troopsInSupply !== undefined) {
     player.setCounter('troopsInSupply', state.troopsInSupply, { silent: true })
+  }
+
+  // Dreadnoughts. Setup writes supply during initializePlayers, which is
+  // before this breakpoint, so a test can place ships after that.
+  if (state.dreadnoughtsInSupply !== undefined) {
+    player.setCounter('dreadnoughtsInSupply', state.dreadnoughtsInSupply, { silent: true })
+  }
+  if (state.dreadnoughtsInGarrison !== undefined) {
+    player.setCounter('dreadnoughtsInGarrison', state.dreadnoughtsInGarrison, { silent: true })
+  }
+  if (state.dreadnoughtsInConflict !== undefined) {
+    player.setCounter('dreadnoughtsInConflict', state.dreadnoughtsInConflict, { silent: true })
   }
 
   // Spies
@@ -599,6 +633,15 @@ TestUtil.testBoard = function(game, expected) {
     }
     if (exp.troopsInSupply !== undefined) {
       assertEq(errors, `${playerName}.troopsInSupply`, player.troopsInSupply, exp.troopsInSupply)
+    }
+    if (exp.dreadnoughtsInSupply !== undefined) {
+      assertEq(errors, `${playerName}.dreadnoughtsInSupply`, player.dreadnoughtsInSupply, exp.dreadnoughtsInSupply)
+    }
+    if (exp.dreadnoughtsInGarrison !== undefined) {
+      assertEq(errors, `${playerName}.dreadnoughtsInGarrison`, player.dreadnoughtsInGarrison, exp.dreadnoughtsInGarrison)
+    }
+    if (exp.dreadnoughtsInConflict !== undefined) {
+      assertEq(errors, `${playerName}.dreadnoughtsInConflict`, player.dreadnoughtsInConflict, exp.dreadnoughtsInConflict)
     }
 
     // Spies

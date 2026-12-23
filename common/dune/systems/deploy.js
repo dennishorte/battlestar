@@ -4,8 +4,9 @@ const spies = require('./spies.js')
 const { isConflictProtected } = require('./shieldWall.js')
 
 /**
- * Troops and sandworms are both units. Any deploy-to-Conflict path that should
- * count toward "deploy N+ units this turn" plot triggers must go through here.
+ * Troops, sandworms, and dreadnoughts are units. Any deploy-to-Conflict path
+ * that should count toward "deploy N+ units this turn" plot triggers must go
+ * through here.
  */
 function recordUnitsDeployed(game, player, count) {
   if (!game.state.turnTracking || count <= 0) {
@@ -17,6 +18,14 @@ function recordUnitsDeployed(game, player, count) {
   checkDiversionTrigger(game, player)
 }
 
+function recordTroopsDeployed(game, count) {
+  if (!game.state.turnTracking || count <= 0) {
+    return
+  }
+  game.state.turnTracking.troopsDeployedThisTurn =
+    (game.state.turnTracking.troopsDeployedThisTurn || 0) + count
+}
+
 function deployToConflict(game, player, count) {
   if (count <= 0) {
     return
@@ -25,6 +34,7 @@ function deployToConflict(game, player, count) {
   const conflict = game.state.conflict
   conflict.deployedTroops[player.name] = (conflict.deployedTroops[player.name] || 0) + count
   recordUnitsDeployed(game, player, count)
+  recordTroopsDeployed(game, count)
 }
 
 /**
@@ -172,6 +182,31 @@ function retreatTroops(game, player, count, opts = {}) {
 }
 
 /**
+ * Retreat dreadnoughts from the Conflict to the player's garrison.
+ * Returns the number of dreadnoughts actually retreated.
+ */
+function retreatDreadnoughts(game, player, count, opts = {}) {
+  if (count <= 0) {
+    return 0
+  }
+
+  const actual = Math.min(count, player.dreadnoughtsInConflict || 0)
+  if (actual <= 0) {
+    return 0
+  }
+
+  player.decrementCounter('dreadnoughtsInConflict', actual, { silent: true })
+  player.incrementCounter('dreadnoughtsInGarrison', actual, { silent: true })
+  if (!opts.silent) {
+    game.log.add({
+      template: '{player} retreats {count} dreadnought(s)',
+      args: { player, count: actual },
+    })
+  }
+  return actual
+}
+
+/**
  * Lose troops, returning them to supply.
  * from: 'garrison' (default) or 'conflict'.
  * Distinct from retreat (which returns Conflict troops to garrison).
@@ -256,6 +291,7 @@ module.exports = {
   deployDreadnoughtsFromGarrison,
   recruitTroops,
   retreatTroops,
+  retreatDreadnoughts,
   loseTroops,
   checkDistractionTrigger,
   checkDiversionTrigger,

@@ -3,6 +3,30 @@
 const factions = require('../../../../systems/factions.js')
 const constants = require('../../../constants.js')
 const deploy = require('../../../../systems/deploy.js')
+const units = require('../../../../systems/units.js')
+
+function retreatOneUnit(game, player) {
+  const troops = game.state.conflict.deployedTroops[player.name] || 0
+  const ships = player.dreadnoughtsInConflict || 0
+  let kind = 'troop'
+  if (troops > 0 && ships > 0) {
+    const [choice] = game.actions.choose(player, [
+      game.actions.option({ id: 'troop', title: 'Retreat a troop' }),
+      game.actions.option({ id: 'dreadnought', title: 'Retreat a dreadnought' }),
+    ], { title: 'Negotiated Withdrawal: which unit retreats?' })
+    kind = choice.id
+  }
+  else if (ships > 0) {
+    kind = 'dreadnought'
+  }
+
+  if (kind === 'dreadnought') {
+    deploy.retreatDreadnoughts(game, player, 1)
+  }
+  else {
+    deploy.retreatTroops(game, player, 1)
+  }
+}
 
 module.exports = {
   id: "negotiated-withdrawal",
@@ -39,28 +63,26 @@ module.exports = {
   hasSardaukar: false,
 
   revealEffect(game, player) {
-    const deployed = game.state.conflict.deployedTroops[player.name] || 0
-    if (deployed >= 3) {
+    if (units.retreatableCount(game, player) >= 3) {
       const choices = [
         game.actions.option({ id: 'pass', title: 'Pass' }),
-        game.actions.option({ id: 'retreat', title: 'Retreat 3 troops for +1 Influence' }),
+        game.actions.option({ id: 'retreat', title: 'Retreat 3 units for +1 Influence' }),
       ]
       const [choice] = game.actions.choose(player, choices, { title: 'Negotiated Withdrawal' })
-      const chId = choice.id
-      if (chId !== 'pass') {
-        deploy.retreatTroops(game, player, 3)
+      if (choice.id !== 'pass') {
+        for (let i = 0; i < 3; i++) {
+          retreatOneUnit(game, player)
+        }
         const fc = constants.FACTIONS.map(f => game.actions.option({ id: f, title: f, kind: 'faction' }))
         const [fChoice] = game.actions.choose(player, fc, { title: '+1 Influence with:' })
-        const faction = fChoice.id
-        factions.gainInfluence(game, player, faction)
+        factions.gainInfluence(game, player, fChoice.id)
       }
     }
   },
 
   previewReveal(game, player) {
-    const deployed = game.state.conflict?.deployedTroops?.[player.name] || 0
-    return deployed >= 3
-      ? { pending: 'Optional: retreat 3 troops → +1 Influence (any faction)' }
+    return units.retreatableCount(game, player) >= 3
+      ? { pending: 'Optional: retreat 3 units → +1 Influence (any faction)' }
       : {}
   },
 

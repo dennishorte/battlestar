@@ -33,7 +33,8 @@ module.exports = {
   hasSardaukar: false,
 
   agentEffect(game) {
-    // For each troop you deploy this turn, force an enemy unit to retreat
+    // For each troop deployed this turn, the player may force one enemy
+    // unit (troop or dreadnought) to retreat. Sandworms cannot retreat.
     if (game.state.turnTracking) {
       game.state.turnTracking.forceRetreatOnDeploy = true
     }
