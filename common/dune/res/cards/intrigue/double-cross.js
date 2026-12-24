@@ -39,7 +39,7 @@ module.exports = {
           player.decrementCounter('solari', 1)
           deploy.loseTroops(game, target, 1, { from: 'conflict', silent: true })
           deploy.deployFromGarrison(game, player, 1, { silent: true })
-          game.log.add({ template: '{player} forces {target} to lose 1 troop, deploys 1', args: { player, target } })
+          game.log.add({ template: '{player} forces {player2} to lose 1 troop, deploys 1', args: { player, player2: target } })
         }
       }
     }

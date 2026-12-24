@@ -64,6 +64,11 @@ describe("desert-ambush", () => {
     t.choose(game, 'micah')
 
     expect(game.state.conflict.deployedSandworms.micah).toBe(0)
+
+    const retreat = game.log.getLog().find(e => e.template === '{player} forces {player2} to retreat 1 {kind}')
+    expect(retreat.args.player.value).toBe('dennis')
+    expect(retreat.args.player2.value).toBe('micah')
+    expect(retreat.args.kind.value).toBe('sandworm')
   })
 
   test('lets the attacker choose a sandworm when the enemy has mixed units', () => {

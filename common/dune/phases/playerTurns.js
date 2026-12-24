@@ -995,8 +995,8 @@ function offerDesertAmbushRetreats(game, player) {
     )
     deploy.retreatUnit(game, target, kind, { silent: true })
     game.log.add({
-      template: '{player} forces {target} to retreat 1 {kind}',
-      args: { player, target, kind },
+      template: '{player} forces {player2} to retreat 1 {kind}',
+      args: { player, player2: target, kind },
     })
   }
 }
@@ -1688,8 +1688,8 @@ function resolveEffect(game, player, effect, space, sourceName, card) {
         })
         deploy.retreatTroops(game, target, 1, { silent: true })
         game.log.add({
-          template: '{player} forces {target} to retreat 1 troop',
-          args: { player, target },
+          template: '{player} forces {player2} to retreat 1 troop',
+          args: { player, player2: target },
         })
       }
       break
