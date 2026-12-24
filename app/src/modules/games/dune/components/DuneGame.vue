@@ -408,7 +408,26 @@ export default {
       // Canonical path: structured option carries an id (and optionally kind).
       // Prefer defId for lookup — it's the card definition id; `id` is the
       // per-instance id used for disambiguating selections in the engine.
-      if (option && typeof option === 'object' && (option.defId || option.id)) {
+      // Only treat an option as a card/leader/space when its kind says so.
+      // A generic choice such as { id: 'dreadnought', title: 'Retreat a dreadnought' }
+      // must not resolve as the Dreadnought contract.
+      const CARD_OPTION_KINDS = new Set([
+        'card',
+        'imperium-card',
+        'intrigue-card',
+        'intrigue',
+        'conflict-card',
+        'tech-card',
+        'contract-card',
+        'contract',
+      ])
+      const canResolveById = option && typeof option === 'object' && (
+        option.kind === 'leader'
+        || option.kind === 'board-space'
+        || option.defId
+        || CARD_OPTION_KINDS.has(option.kind)
+      )
+      if (canResolveById && (option.defId || option.id)) {
         const lookupId = option.defId || option.id
         const resolved = resolveByKindId(option.kind, lookupId)
         if (resolved) {

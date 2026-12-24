@@ -49,7 +49,7 @@ describe("desert-ambush", () => {
     expect(micah.dreadnoughtsInGarrison).toBe(1)
   })
 
-  test('cannot force a sandworm to retreat', () => {
+  test('can force an enemy sandworm to retreat', () => {
     const game = t.fixture({ useRiseOfIx: true })
     t.setBoard(game, {
       dennis: { handExact: ['Desert Ambush'] },
@@ -61,9 +61,33 @@ describe("desert-ambush", () => {
     t.choose(game, 'Imperial Basin')
     t.choose(game, 'Desert Ambush')
     t.choose(game, 'Deploy 1 troop(s) from garrison')
+    t.choose(game, 'micah')
 
-    expect(game.state.conflict.deployedSandworms.micah).toBe(1)
-    expect(t.currentChoices(game)).not.toContain('micah')
+    expect(game.state.conflict.deployedSandworms.micah).toBe(0)
+  })
+
+  test('lets the attacker choose a sandworm when the enemy has mixed units', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, {
+      dennis: { handExact: ['Desert Ambush'] },
+      micah: { dreadnoughtsInConflict: 1, dreadnoughtsInGarrison: 0, dreadnoughtsInSupply: 1 },
+      conflict: {
+        deployedTroops: { micah: 1 },
+        deployedSandworms: { micah: 1 },
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Agent Turn.Desert Ambush')
+    t.choose(game, 'Imperial Basin')
+    t.choose(game, 'Desert Ambush')
+    t.choose(game, 'Deploy 1 troop(s) from garrison')
+    t.choose(game, 'micah')
+    t.choose(game, 'Retreat a sandworm')
+
+    expect(game.state.conflict.deployedSandworms.micah).toBe(0)
+    expect(game.state.conflict.deployedTroops.micah).toBe(1)
+    expect(game.players.byName('micah').dreadnoughtsInConflict).toBe(1)
   })
 
   test('deploying only a dreadnought does not trigger retreats', () => {

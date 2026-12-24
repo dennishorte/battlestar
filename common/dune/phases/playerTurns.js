@@ -958,8 +958,7 @@ function deployUnits(game, player, opts = {}) {
 
 /**
  * Desert Ambush: for each troop deployed this turn, the player may force
- * one enemy unit to retreat. Troops and dreadnoughts can retreat; sandworms
- * cannot, because they never enter a garrison.
+ * one enemy unit to retreat. Troops, dreadnoughts, and sandworms are units.
  */
 function offerDesertAmbushRetreats(game, player) {
   if (!game.state.turnTracking?.forceRetreatOnDeploy) {
@@ -991,38 +990,15 @@ function offerDesertAmbushRetreats(game, player) {
     }
 
     const target = game.players.byName(targetChoice.id)
-    const kind = chooseRetreatKind(game, player, target)
-    if (kind === 'dreadnought') {
-      deploy.retreatDreadnoughts(game, target, 1, { silent: true })
-      game.log.add({
-        template: '{player} forces {target} to retreat 1 dreadnought',
-        args: { player, target },
-      })
-    }
-    else {
-      deploy.retreatTroops(game, target, 1, { silent: true })
-      game.log.add({
-        template: '{player} forces {target} to retreat 1 troop',
-        args: { player, target },
-      })
-    }
+    const kind = deploy.chooseRetreatKind(
+      game, player, target, `Which of ${target.name}'s units retreats?`
+    )
+    deploy.retreatUnit(game, target, kind, { silent: true })
+    game.log.add({
+      template: '{player} forces {target} to retreat 1 {kind}',
+      args: { player, target, kind },
+    })
   }
-}
-
-function chooseRetreatKind(game, chooser, owner) {
-  const troops = game.state.conflict.deployedTroops[owner.name] || 0
-  const ships = owner.dreadnoughtsInConflict || 0
-  if (troops > 0 && ships > 0) {
-    const [choice] = game.actions.choose(chooser, [
-      game.actions.option({ id: 'troop', title: 'Retreat a troop' }),
-      game.actions.option({ id: 'dreadnought', title: 'Retreat a dreadnought' }),
-    ], { title: `Which of ${owner.name}'s units retreats?` })
-    return choice.id
-  }
-  if (ships > 0) {
-    return 'dreadnought'
-  }
-  return 'troop'
 }
 
 /**

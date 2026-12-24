@@ -207,6 +207,70 @@ function retreatDreadnoughts(game, player, count, opts = {}) {
 }
 
 /**
+ * Retreat sandworms from the Conflict. Sandworms never enter a garrison,
+ * so they leave the fight entirely.
+ * Returns the number of sandworms actually retreated.
+ */
+function retreatSandworms(game, player, count, opts = {}) {
+  if (count <= 0) {
+    return 0
+  }
+
+  const conflict = game.state.conflict
+  const deployed = conflict.deployedSandworms[player.name] || 0
+  const actual = Math.min(count, deployed)
+  if (actual <= 0) {
+    return 0
+  }
+
+  conflict.deployedSandworms[player.name] = deployed - actual
+  if (!opts.silent) {
+    game.log.add({
+      template: '{player} retreats {count} sandworm(s)',
+      args: { player, count: actual },
+    })
+  }
+  return actual
+}
+
+const RETREAT_KIND_OPTIONS = {
+  troop: { id: 'retreat-troop', title: 'Retreat a troop' },
+  dreadnought: { id: 'retreat-dreadnought', title: 'Retreat a dreadnought' },
+  sandworm: { id: 'retreat-sandworm', title: 'Retreat a sandworm' },
+}
+
+/**
+ * Ask which unit type retreats when more than one type is in the Conflict.
+ * Option ids must not match card ids: the Dune UI treats a bare id such as
+ * "dreadnought" as that contract card.
+ */
+function chooseRetreatKind(game, chooser, owner, title) {
+  const kinds = require('./units.js').unitKindsInConflict(game, owner)
+  if (kinds.length === 0) {
+    return null
+  }
+  if (kinds.length === 1) {
+    return kinds[0]
+  }
+
+  const [choice] = game.actions.choose(chooser, kinds.map(kind =>
+    game.actions.option(RETREAT_KIND_OPTIONS[kind])
+  ), { title })
+  const picked = kinds.find(kind => RETREAT_KIND_OPTIONS[kind].id === choice.id)
+  return picked || kinds[0]
+}
+
+function retreatUnit(game, player, kind, opts = {}) {
+  if (kind === 'dreadnought') {
+    return retreatDreadnoughts(game, player, 1, opts)
+  }
+  if (kind === 'sandworm') {
+    return retreatSandworms(game, player, 1, opts)
+  }
+  return retreatTroops(game, player, 1, opts)
+}
+
+/**
  * Lose troops, returning them to supply.
  * from: 'garrison' (default) or 'conflict'.
  * Distinct from retreat (which returns Conflict troops to garrison).
@@ -292,6 +356,9 @@ module.exports = {
   recruitTroops,
   retreatTroops,
   retreatDreadnoughts,
+  retreatSandworms,
+  chooseRetreatKind,
+  retreatUnit,
   loseTroops,
   checkDistractionTrigger,
   checkDiversionTrigger,

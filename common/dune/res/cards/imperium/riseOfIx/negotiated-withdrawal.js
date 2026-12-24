@@ -5,29 +5,6 @@ const constants = require('../../../constants.js')
 const deploy = require('../../../../systems/deploy.js')
 const units = require('../../../../systems/units.js')
 
-function retreatOneUnit(game, player) {
-  const troops = game.state.conflict.deployedTroops[player.name] || 0
-  const ships = player.dreadnoughtsInConflict || 0
-  let kind = 'troop'
-  if (troops > 0 && ships > 0) {
-    const [choice] = game.actions.choose(player, [
-      game.actions.option({ id: 'troop', title: 'Retreat a troop' }),
-      game.actions.option({ id: 'dreadnought', title: 'Retreat a dreadnought' }),
-    ], { title: 'Negotiated Withdrawal: which unit retreats?' })
-    kind = choice.id
-  }
-  else if (ships > 0) {
-    kind = 'dreadnought'
-  }
-
-  if (kind === 'dreadnought') {
-    deploy.retreatDreadnoughts(game, player, 1)
-  }
-  else {
-    deploy.retreatTroops(game, player, 1)
-  }
-}
-
 module.exports = {
   id: "negotiated-withdrawal",
   name: "Negotiated Withdrawal",
@@ -71,7 +48,10 @@ module.exports = {
       const [choice] = game.actions.choose(player, choices, { title: 'Negotiated Withdrawal' })
       if (choice.id !== 'pass') {
         for (let i = 0; i < 3; i++) {
-          retreatOneUnit(game, player)
+          const kind = deploy.chooseRetreatKind(
+            game, player, player, 'Negotiated Withdrawal: which unit retreats?'
+          )
+          deploy.retreatUnit(game, player, kind)
         }
         const fc = constants.FACTIONS.map(f => game.actions.option({ id: f, title: f, kind: 'faction' }))
         const [fChoice] = game.actions.choose(player, fc, { title: '+1 Influence with:' })

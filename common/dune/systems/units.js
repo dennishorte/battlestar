@@ -1,7 +1,7 @@
 // A unit in the conflict is a troop, a sandworm, or a dreadnought.
 // A dreadnought still in the garrison is not in the conflict.
-// Sandworms are units, but they can never enter a garrison, so they
-// cannot be retreated. Retreat effects move troops and dreadnoughts only.
+// Retreat effects that say "unit" can move any of those three.
+// A retreated sandworm leaves the Conflict; it never enters a garrison.
 
 function counts(game, player) {
   const name = player.name
@@ -19,7 +19,22 @@ function hasUnitInConflict(game, player) {
 
 function retreatableCount(game, player) {
   const c = counts(game, player)
-  return c.troops + c.dreadnoughts
+  return c.troops + c.dreadnoughts + c.sandworms
+}
+
+function unitKindsInConflict(game, player) {
+  const c = counts(game, player)
+  const kinds = []
+  if (c.troops > 0) {
+    kinds.push('troop')
+  }
+  if (c.dreadnoughts > 0) {
+    kinds.push('dreadnought')
+  }
+  if (c.sandworms > 0) {
+    kinds.push('sandworm')
+  }
+  return kinds
 }
 
 function garrisonedCount(player) {
@@ -49,6 +64,7 @@ module.exports = {
   counts,
   hasUnitInConflict,
   retreatableCount,
+  unitKindsInConflict,
   garrisonedCount,
   typesInConflict,
   dreadnoughtStrength,
