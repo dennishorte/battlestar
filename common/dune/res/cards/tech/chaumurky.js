@@ -6,7 +6,7 @@ module.exports = {
   source: 'Rise of Ix',
   compatibility: 'Rise of Ix',
   spiceCost: 4,
-  acquisitionBonus: null,
+  acquisitionBonus: '+2 Intrigue cards',
   effect: 'Endgame: You win tiebreakers',
   timing: 'endgame',
   hasShipping: false,
@@ -16,4 +16,8 @@ module.exports = {
   hasBattleIcons: false,
   hasSardaukar: false,
   vpsAvailable: 0,
+
+  onAcquire(game, player, card, { resolveEffect }) {
+    resolveEffect(game, player, { type: 'intrigue', amount: 2 }, null, card.name)
+  },
 }

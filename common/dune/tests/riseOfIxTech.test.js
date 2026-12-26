@@ -66,6 +66,29 @@ describe('Rise of Ix tech purchase', () => {
     expect(game.state.ownedTech.dennis.map(tile => tile.name)).toEqual(['Windtraps'])
   })
 
+  test('buying Chaumurky draws two Intrigue cards', () => {
+    const game = t.fixture({ useRiseOfIx: true })
+    t.setBoard(game, { dennis: { hand: ['Dagger'], solari: 3, spice: 4 } })
+    surfaceTile(game, 'chaumurky')
+    game.run()
+
+    const intrigueBefore = game.zones.byId('dennis.intrigue').cardlist().length
+
+    t.choose(game, 'Agent Turn.Dagger')
+    t.choose(game, 'Dreadnought')
+    t.choose(game, 'Do not commission')
+    t.choose(game, 'Chaumurky for 4 Spice')
+    // A drawn Plot can pause before the turn continues.
+    if (t.currentChoices(game).includes('Continue')) {
+      t.choose(game, 'Continue')
+    }
+
+    const dennis = game.players.byName('dennis')
+    expect(dennis.spice).toBe(0)
+    expect(game.zones.byId('dennis.intrigue').cardlist()).toHaveLength(intrigueBefore + 2)
+    expect(game.state.ownedTech.dennis.map(tile => tile.name)).toEqual(['Chaumurky'])
+  })
+
   test('buying a tile draws the next one from the single pile', () => {
     const game = t.fixture({ useRiseOfIx: true })
     t.setBoard(game, { dennis: { hand: ['Dagger'], spice: 0 } })
