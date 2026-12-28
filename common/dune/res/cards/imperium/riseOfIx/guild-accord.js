@@ -32,11 +32,17 @@ module.exports = {
   hasBattleIcons: false,
   hasSardaukar: false,
 
-  agentEffect(game) {
-    // Heighliner costs 2 Spice less this turn — modifier
+  // The reduced cost must be in place before the destination is chosen
+  // and the Spice is paid, so set it pre-placement rather than in agentEffect.
+  prePlacementEffect(game) {
     if (game.state.turnTracking) {
       game.state.turnTracking.heighlinerDiscount = 2
     }
+  },
+
+  agentEffect() {
+    // Effect is applied by prePlacementEffect; this is a no-op kept so that
+    // resolveCardAgentAbility doesn't fall through to the parser.
   },
 
   revealEffect(game, player) {

@@ -2394,6 +2394,15 @@ function getSpaceCost(game, space, player) {
   if (player && cost) {
     cost = leaderAbilities.modifySpaceCost(game, player, space, cost)
   }
+
+  // Guild Accord: Heighliner costs 2 Spice less when sent with that card
+  if (cost && space.id === 'heighliner' && game.state.turnTracking?.heighlinerDiscount) {
+    cost = {
+      ...cost,
+      spice: Math.max(0, (cost.spice || 0) - game.state.turnTracking.heighlinerDiscount),
+    }
+  }
+
   return cost
 }
 
