@@ -72,6 +72,9 @@ function DuneFactory(settings, viewerName) {
 function factoryFromLobby(lobby) {
   return DuneFactory({
     game: 'Dune Imperium: Uprising',
+    // Version 11 pauses after an Agent or Reveal action so a Plot can still
+    // be played once that action's effects have resolved. Older games end
+    // the turn as soon as the last decision of the action is answered.
     // Version 10 offers usable Tech tiles beside each decision on your turn.
     // Older games still ask once at the start of the turn.
     // Version 9 does not offer a freighter recall from the starting space.
@@ -80,7 +83,7 @@ function factoryFromLobby(lobby) {
     // Buying a tile draws the next one from that pile. Older games keep the
     // three stacks, so a stored answer still matches the tiles that were offered.
     // Version 7 takes shipping rewards from the highest space down.
-    version: 10,
+    version: 11,
     name: lobby.name,
     players: lobby.users,
     seed: lobby.seed,

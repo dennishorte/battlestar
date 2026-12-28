@@ -57,6 +57,7 @@ describe("ornithopter", () => {
     t.choose(game, 'Reveal Turn')
     // End-of-reveal plot offered again — pass to keep it for endgame.
     t.choose(game, 'Pass')
+    t.choose(game, 'Continue')
 
     // Other players: each will be offered start-of-turn plot (auto-skips with
     // no plot intrigue) then must Reveal Turn. Drive through.
@@ -72,6 +73,9 @@ describe("ornithopter", () => {
       }
       else if (choices.includes('Pass')) {
         t.choose(game, 'Pass')
+      }
+      else if (choices.includes('Continue')) {
+        t.choose(game, 'Continue')
       }
       else {
         // Acquisition prompts use chooseCards — Pass appears as a sentinel.
@@ -95,6 +99,7 @@ describe("ornithopter", () => {
 
     t.choose(game, 'Reveal Turn')
     t.choose(game, 'Pass')
+    t.choose(game, 'Continue')
 
     let safety = 80
     while (safety-- > 0 && game.waiting) {
@@ -108,6 +113,9 @@ describe("ornithopter", () => {
       }
       else if (choices.includes('Pass')) {
         t.choose(game, 'Pass')
+      }
+      else if (choices.includes('Continue')) {
+        t.choose(game, 'Continue')
       }
       else {
         break
@@ -129,6 +137,7 @@ describe("ornithopter", () => {
 
     t.choose(game, 'Reveal Turn')
     t.choose(game, 'Pass')
+    t.choose(game, 'Continue')
 
     let safety = 50
     let endgameReached = false
@@ -144,6 +153,9 @@ describe("ornithopter", () => {
       }
       else if (choices.includes('Pass')) {
         t.choose(game, 'Pass')
+      }
+      else if (choices.includes('Continue')) {
+        t.choose(game, 'Continue')
       }
       else {
         break

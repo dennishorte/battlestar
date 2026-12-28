@@ -165,6 +165,76 @@ describe('Plot cards during the turn', () => {
     expect(plotTitles(game)).not.toContain('Windfall')
   })
 
+  test('a plot that becomes legal from action effects can be played after those effects', () => {
+    const game = t.fixture()
+    t.setBoard(game, {
+      dennis: {
+        handExact: ['Dune, The Desert Planet'],
+        intrigue: ['Bribery'],
+        solari: 0,
+        spice: 3,
+        influence: { guild: 2 },
+      },
+    })
+    game.run()
+
+    expect(plotTitles(game)).not.toContain('Bribery')
+    t.choose(game, 'Agent Turn.Dune, The Desert Planet')
+    t.choose(game, 'Shipping')
+    t.choose(game, 'emperor')
+
+    expect(game.waiting.selectors[0].title).toBe('Continue')
+    expect(plotTitles(game)).toContain('Bribery')
+    t.playPlot(game, 'Bribery')
+    t.choose(game, 'emperor')
+
+    const player = game.players.byName('dennis')
+    expect(player.solari).toBe(3)
+    expect(player.getInfluence('emperor')).toBe(2)
+    expect(game.waiting.selectors[0].actor).not.toBe('dennis')
+  })
+
+  test('a leftover plot can be played after a Reveal turn acquire', () => {
+    const game = t.fixture()
+    t.setBoard(game, {
+      dennis: { handExact: [], intrigue: ['Windfall'] },
+    })
+    game.run()
+
+    t.choose(game, 'Reveal Turn')
+    expect(game.waiting.selectors[0].title).toContain('Persuasion available')
+    t.choose(game, 'Pass')
+
+    expect(game.waiting.selectors[0].title).toBe('Continue')
+    expect(plotTitles(game)).toContain('Windfall')
+    t.playPlot(game, 'Windfall')
+
+    expect(game.players.byName('dennis').solari).toBe(2)
+    expect(game.waiting.selectors[0].actor).not.toBe('dennis')
+  })
+
+  test('version 10 ends a non-combat agent turn without an after-action plot pause', () => {
+    const game = t.fixture({ version: 10 })
+    t.setBoard(game, {
+      dennis: {
+        handExact: ['Dune, The Desert Planet'],
+        intrigue: ['Bribery'],
+        solari: 0,
+        spice: 3,
+        influence: { guild: 2 },
+      },
+    })
+    game.run()
+
+    t.choose(game, 'Agent Turn.Dune, The Desert Planet')
+    t.choose(game, 'Shipping')
+    t.choose(game, 'emperor')
+
+    expect(game.waiting.selectors[0].actor).not.toBe('dennis')
+    expect(game.players.byName('dennis').solari).toBe(5)
+    expect(game.zones.byId('dennis.intrigue').cardlist().map(c => c.name)).toContain('Bribery')
+  })
+
   test('a combat reward that draws an intrigue does not open a plot pause', () => {
     const game = t.fixture()
     t.setBoard(game, {

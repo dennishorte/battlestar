@@ -426,6 +426,12 @@ function agentTurn(game, player, card) {
 
   offerDesertAmbushRetreats(game, player)
 
+  // Version 11: after the action's effects (and deploy, if any) have
+  // resolved, a Plot that just became legal still needs a prompt. Combat
+  // spaces already asked during deploy; this pause covers a non-combat
+  // turn, and a leftover Plot after deploy.
+  maybePlotAfterActionPause(game, player)
+
   game.log.outdent()
 }
 
@@ -564,6 +570,11 @@ function revealTurn(game, player) {
   if (!usesPlotAnytime(game)) {
     offerPlotIntrigue(game, player)
   }
+
+  // Version 11: Pass on acquire ends that prompt. A Plot still in hand,
+  // including one that only became legal from the cards just acquired,
+  // gets one more chance before cleanup.
+  maybePlotAfterActionPause(game, player)
 
   // Step 4: Clean up
   deckEngine.cleanUp(game, player)
@@ -2037,6 +2048,15 @@ function usesPlotAnytime(game) {
   return (game.settings.version || 1) >= 5
 }
 
+/**
+ * Rules version 11 pauses after an Agent or Reveal action so a Plot can
+ * still be played once the action's effects have resolved. Older games
+ * end the turn as soon as the last decision of that action is answered.
+ */
+function usesPlotAfterAction(game) {
+  return (game.settings.version || 1) >= 11
+}
+
 function resolvePlotWindow(game, opts = {}) {
   if (opts.window) {
     return opts.window
@@ -2226,6 +2246,18 @@ function maybePlotDrawPause(game, player) {
 }
 
 /**
+ * After an Agent or Reveal action has finished resolving, stop when this
+ * player can still play a Plot. Skipped on older rules versions, while a
+ * Plot is already resolving, and when nothing legal remains.
+ */
+function maybePlotAfterActionPause(game, player) {
+  if (!usesPlotAfterAction(game)) {
+    return
+  }
+  maybePlotDrawPause(game, player)
+}
+
+/**
  * Play one Plot card from the side channel. The card stays in hand when it
  * is no longer legal. plotPlayDepth stops the draw pause from asking again
  * before this effect has finished.
@@ -2382,4 +2414,5 @@ module.exports = {
   legalPlotActions,
   playPlot,
   maybePlotDrawPause,
+  maybePlotAfterActionPause,
 }
